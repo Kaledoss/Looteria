@@ -2,6 +2,9 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<style>:root{color-scheme:only light}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Story of Looteria – Stadtszene</title>
 <style>#frame *::-webkit-scrollbar{width:10px;height:10px}#frame *::-webkit-scrollbar-track{background:rgba(10,16,40,.5);border-radius:6px}#frame *::-webkit-scrollbar-thumb{background:#8a7340;border-radius:6px;border:2px solid rgba(10,16,40,.8)}#frame *::-webkit-scrollbar-corner{background:transparent}</style>
@@ -1953,12 +1956,12 @@ function heroLoop(ts){
   if(window.__glide){const q=window.__glide,nw=performance.now(),k=Math.min(3,(nw-(q.l||nw-16.7))/16.7);q.l=nw;if(nw<q.t){const gx=hero.x+q.x*k,gy=hero.y+q.y*k;if(q.in||walkable(gx,gy)){hero.x=gx;hero.y=gy}moving=true}else window.__glide=null}
   else if((dx||dy)&&!walkable(hero.x,hero.y))freeHero();
   else if((dx||dy)&&window.__doorChk)window.__doorChk(dx,dy);
-  if(dx||dy){const n=Math.hypot(dx,dy);const run=!!(hkeys.shift);const sp=(run?5.6:3.4)/Z*window.__mvF();const nx=hero.x+dx/n*sp,ny=hero.y+dy/n*sp*0.62;
+  if(dx||dy){const n=Math.hypot(dx,dy);const fl_=window.__home&&hero.tx!=null,run=!!hkeys.shift||fl_;if(fl_&&hero.atk)hero.atk=0;let sp=(fl_?7.2:run?5.6:3.4)/Z*window.__mvF();if(hero.tx!=null)sp=Math.min(sp,Math.max(1,n));const nx=hero.x+dx/n*sp,ny=hero.y+dy/n*sp*0.62;
     if(!hero.atk){hero.face=faceOf(dx,dy*1.6);if(walkable(nx,ny)){hero.x=nx;hero.y=ny;moving=true}else if(walkable(nx,hero.y)){hero.x=nx;moving=true}else if(walkable(hero.x,ny)){hero.y=ny;moving=true}else{let ok=false;if(hero.tx!=null){const sg=hero.sg||1;for(const an of[.6,1.1,1.6,2.1]){for(const sx of[sg,-sg]){const c=Math.cos(an*sx),s2=Math.sin(an*sx),rx=dx/n*c-dy/n*s2,ry=dx/n*s2+dy/n*c,mx=hero.x+rx*sp,my=hero.y+ry*sp*.62;if(walkable(mx,my)){hero.x=mx;hero.y=my;moving=true;hero.sg=sx;ok=true;break}}if(ok)break}}if(!ok)hero.tx=null}}}
-  chkExit();monTick(t);defTick(t);chopTick(t);
+  chkExit();monTick(t);defTick(t);chopTick(t);netSamp(ts);
   if(hero.talk&&hero.tx==null){const n=hero.talk;hero.talk=null;if(!window.__npcOut(n.n)&&Math.hypot(hero.x-n.x,(hero.y-n.y)*1.5)<130){hero.face=faceOf(n.x-hero.x,(n.y-hero.y)*1.6);window.openNpc(n)}}
   if(window.__bg){/* Tab verdeckt */camUpd(false);petMons();netOthers();FLT.length=0;requestAnimationFrame(heroLoop);return}
-  const a=hero.fx||(hero.atk?'attack':(moving?(hkeys.shift?'run':'walk'):'idle'));
+  const a=hero.fx||(hero.atk?'attack':(moving?(hkeys.shift||window.__home?'run':'walk'):'idle'));
   camUpd(false);{const cx=Math.round(cam.x),cy=Math.round(cam.y);ctx.save();ctx.beginPath();ctx.rect(cx,cy,Math.ceil(1600/vz)+2,Math.ceil(900/vz)+2);ctx.clip();}
   const cx2=Math.max(0,Math.round(cam.x)),cy2=Math.max(0,Math.round(cam.y)),vw2=Math.ceil(1600/vz)+2,vh2=Math.ceil(900/vz)+2;{const bw2=Math.min(vw2,BG.width-cx2),bh2=Math.min(vh2,BG.height-cy2);if(bw2>0&&bh2>0)ctx.drawImage(BG,cx2,cy2,bw2,bh2,cx2,cy2,bw2,bh2)}
   const fr=heroFrame(a,hF(a,hero.face),a==='attack'?(t-hero.t0):(a==='hit'?(t-hero.fxT):(a==='death'?Math.min(t-hero.fxT,15/HFPS.death):t)));
@@ -2180,7 +2183,7 @@ function goScene(to){
     const FROM=SC;SC=to;const SCO={c:CITYS,m:MEADOW,p:PLAINS,s:window.__SETL,d:DNG}[to];BG=SCO.BG;LAYERS=SCO.LAYERS;setDim(to);
     if(to==='d'){hero.x=DW[0][0];hero.y=DW[0][1];hero.face='right'}else if(to==='s'){hero.x=1200;hero.y=1290;hero.face='up'}else if(to==='c'&&FROM==='s'){hero.x=1260;hero.y=-300;hero.face='down'}else if(to==='m'){if(FROM==='p'){hero.x=655;hero.y=-190;hero.face='down'}else if(FROM==='d'){hero.x=2016;hero.y=1590;hero.face='up';dgNear=1}else{hero.x=-440;hero.y=1100;hero.face='right'}}else if(to==='p'){hero.x=715;hero.y=1650;hero.face='up'}else{hero.x=2185;hero.y=1085;hero.face='left'}
     hero.tx=null;camUpd(true);setZone();hintK=null;
-    requestAnimationFrame(()=>{fadeEl.style.opacity=0;setTimeout(()=>{TRANS=false;fadeEl.textContent='';toast(ZN());chatAdd('Gebiet betreten: '+ZN(),'System','#9be8a0')},380)})
+    requestAnimationFrame(()=>{fadeEl.style.opacity=0;setTimeout(()=>{TRANS=false;fadeEl.textContent='';potDraw();toast(ZN());chatAdd('Gebiet betreten: '+ZN(),'System','#9be8a0')},380)})
   },400)}
 let hintK=null;
 function chkExit(){
@@ -2319,7 +2322,7 @@ function toggleMap(){mapOpen?closeMap():openMap()}window.__toggleMap=toggleMap;
 document.getElementById('mapx').onmousedown=e=>{e.stopPropagation();closeMap()};
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat){e.preventDefault();toggleMap()}if(e.key==='Escape')closeMap()});
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('#mapbtn')){e.stopPropagation();toggleMap()}},true);
-window.__goScene=goScene;window.__sc=()=>SC;
+window.__goScene=goScene;window.__toast=x=>toast(x);window.__sc=()=>SC;
 
 
 /* ===================== Grosse Wiese + Monster-Prototyp ===================== */
@@ -2381,7 +2384,7 @@ function buildPlains(){gwK='p';
   const [pBG,pL]=extractLayers(objs);
   PLAINS.BG=pBG;PLAINS.LAYERS=pL;ctx.restore();
   /* Monster */
-  const TY=[{n:'Fuchs',lv:5,hp:70,dmg:9,sp:1.25,sz:1.15,sh:'fox',col:['#e0762f','#a8481a'],tal:[6,12]},{n:'Vogel',lv:5,hp:45,dmg:7,sp:1.6,sz:1.05,sh:'bird',col:['#c9a074','#7a5230'],tal:[5,10]},{n:'Wilder Hund',lv:10,hp:230,dmg:19,sp:1.3,sz:1.3,sh:'dog',col:['#f4f4f0','#b8b8b4'],tal:[12,22]}],sp=[[330,1330,1],[1130,1330,0],[480,980,1],[900,1050,0],[60,1180,0],[1450,1500,1],[1750,1250,0],[60,640,1],[700,620,0],[1200,760,1],[1550,820,0],[-330,330,1],[420,260,0],[1050,320,1],[1500,250,2],[1950,560,2],[2150,1050,1],[2450,1350,2],[2350,150,2],[2700,700,2],[1800,-60,0],[-150,90,1],[700,-90,2],[2700,1200,0]];for(let i=MON.length-1;i>=0;i--)if((MON[i].sc||'p')==='p')MON.splice(i,1);sp.forEach(([x,y,t],i)=>{const d=TY[t],m={ty:d,x,y,hx:x,hy:y,hp:d.hp,mhp:d.hp,dead:0,seed:i*1.7,wx:x,wy:y,wt:0,atkT:0,hit:0,agg:0,fc:1};MON.push(m);rollLv(m)});
+  const TY=[{n:'Fuchs',lv:5,hp:81,dmg:10.4,sp:1.25,sz:1.15,sh:'fox',col:['#e0762f','#a8481a'],tal:[6,12]},{n:'Vogel',lv:5,hp:52,dmg:8.1,sp:1.6,sz:1.05,sh:'bird',col:['#c9a074','#7a5230'],tal:[5,10]},{n:'Wilder Hund',lv:10,hp:265,dmg:21.9,sp:1.3,sz:1.3,sh:'dog',col:['#f4f4f0','#b8b8b4'],tal:[12,22]}],sp=[[330,1330,1],[1130,1330,0],[480,980,1],[900,1050,0],[60,1180,0],[1450,1500,1],[1750,1250,0],[60,640,1],[700,620,0],[1200,760,1],[1550,820,0],[-330,330,1],[420,260,0],[1050,320,1],[1500,250,2],[1950,560,2],[2150,1050,1],[2450,1350,2],[2350,150,2],[2700,700,2],[1800,-60,0],[-150,90,1],[700,-90,2],[2700,1200,0]];for(let i=MON.length-1;i>=0;i--)if((MON[i].sc||'p')==='p')MON.splice(i,1);sp.forEach(([x,y,t],i)=>{const d=TY[t],m={ty:d,x,y,hx:x,hy:y,hp:d.hp,mhp:d.hp,dead:0,seed:i*1.7,wx:x,wy:y,wt:0,atkT:0,hit:0,agg:0,fc:1};MON.push(m);rollLv(m)});
 }
 /* ---- Monster ---- */
 const MON=[],FLT=[];
@@ -2414,8 +2417,8 @@ function monTick(t){
     if(dl>(m.agg?46:6)){const s=m.ty.sp*(m.agg?1.5:.6),nx=m.x+dx/dl*s,ny=m.y+dy/(dl)*s*.7;if(WK(nx,ny)||!WK(m.x,m.y)){if(Math.abs(nx-m.x)>.05)m.fc=nx>m.x?1:-1;m.x=nx;m.y=ny}else if(WK(nx,m.y)){m.fc=nx>m.x?1:-1;m.x=nx}else if(WK(m.x,ny)){m.y=ny}else m.wt=0}
     if(m.agg&&heroAlive&&d<62&&t-m.atkT>1.6){m.atkT=t;cbT=t;const dm_=Math.random()<spDod()?0:Math.max(1,petR(m.dmg*(1-Math.min(.75,achB('def')+window.__armB()))*(1-petP('Blauschleim')),'Blauschleim'));
       if(window.__st){__st.lp=Math.max(0,__st.lp-dm_);if(AUTO){window.__hurt=m;window.__atg=m;hero.tx=null}else if(window.__onHurt)window.__onHurt(m);window.__persist()}addFlt(hero.x,hero.y-110,dm_?'-'+dm_:'Ausgewichen',dm_?'#ff7a6a':'#bff8ff');if(dm_&&(window.__hurtN=(window.__hurtN||0)+1)%3===1)window.SFX&&SFX.play('hurt');
-      if(window.__st&&__st.lp<=0){hero.fx='death';hero.fxT=t;deathT=t;window.SFX&&SFX.play('death');if(AUTO)bkSet(AQ?'q':'a');else if(CHP.tree!=null)bkSet(CT[CHP.tree].k);else if(DF.k)bkSet(DF.k);else if(BK)BK.go=0;setAuto(false);chatAdd(SC==='d'?'Sie wurden besiegt und stehen wieder vor dem Dungeon.':'Sie wurden besiegt und kehren in die Stadt zurück.','System','#ff8a7a')}}}
-  if(deathT&&t-deathT>2.6){deathT=0;hero.fx=null;if(window.__st){__st.lp=__lpmax();window.__persist()}if(SC==='d')dgLeave('Dungeon nicht geschafft');else goScene('c')}
+      if(window.__st&&__st.lp<=0){hero.fx='death';hero.fxT=t;deathT=t;window.SFX&&SFX.play('death');if(AUTO)bkSet(AQ?'q':'a');else if(CHP.tree!=null)bkSet(CT[CHP.tree].k);else if(DF.k)bkSet(DF.k);else if(BK)BK.go=0;setAuto(false);chatAdd(SC==='d'?'Sie wurden besiegt und stehen wieder vor dem Dungeon.':'Sie wurden besiegt und wachen im Dorf auf. Dort erholen sich Ihre HP langsam.','System','#ff8a7a')}}}
+  if(deathT&&t-deathT>2.6){deathT=0;hero.fx=null;if(window.__st){__st.lp=SC==='d'?__lpmax():Math.max(1,Math.round(__lpmax()*.05));window.__persist()}if(SC==='d')dgLeave('Dungeon nicht geschafft');else goScene('c')}
 }
 function RBG(w,hh){const g=ctx.createLinearGradient(-w,-hh*1.1,w,0);['#ff6b6b','#ffb347','#fff36b','#6bff8a','#6bc8ff','#b58cff'].forEach((c,i,a)=>g.addColorStop(i/(a.length-1),c));return g}
 function drawMon(m,t){if(window.__msDraw&&window.__msDraw(m,t))return;if(m.ty.sh)return drawAnimal(m,t);
@@ -2485,9 +2488,9 @@ window.__DROPS.push({id:'ff',n:'Fuchsfleisch',d:'Zartes Fleisch. ',c:'m:#e8837a'
    if(col==='bird')return svg(`<circle cx="22" cy="30" r="17" fill="#b98a5a" ${S}/><ellipse cx="24" cy="36" rx="10" ry="8" fill="#f4e6d0"/><path d="M33 26 L44 30 L33 34Z" fill="#ffb43a" ${S}/><circle cx="26" cy="24" r="2.6" fill="#2a2140"/><path d="M8 28 Q2 34 10 42 Q14 34 8 28Z" fill="#7a5230" ${S}/><path d="M15 14 Q22 6 29 14" fill="none" stroke="#7a5230" stroke-width="3" stroke-linecap="round"/>`);
    if(col==='dog')return svg(`<path d="M4 4 L15 19 L29 19 L40 4 L42 29 Q42 47 22 49 Q2 47 4 29Z" fill="#f4f4f0" ${S}/><path d="M7 8 L13 17 L8 20Z M37 8 L31 17 L36 20Z" fill="#c8ccd2"/><path d="M11 36 Q22 54 33 36 Q22 41 11 36Z" fill="#e8e8e4" stroke="#2a2140" stroke-width="1.6"/><circle cx="14" cy="29" r="2.4" fill="#2a2140"/><circle cx="30" cy="29" r="2.4" fill="#2a2140"/><ellipse cx="22" cy="39" rx="3.4" ry="2.6" fill="#2a2140"/>`)}}
   return o0(c)}}
-BEST.push({n:'Fuchs',no:5,lv:'5',hp:'70',col:'a:fox',loc:'Große Wiese',drops:['ff','rf'],tal:[6,12],story:'Wo die Wiesen in den Wald übergehen, sieht man sie in der Dämmerung huschen: rote Blitze mit weißer Schwanzspitze. Füchse sind klug, neugierig und leider auch sehr hungrig, weshalb manch ein Hühnerstall bei Looteria schon Besuch bekommen hat. Ihr rotes Fell ist bei Schneidern begehrt.'},
- {n:'Vogel',no:6,lv:'5',hp:'45',col:'a:bird',loc:'Große Wiese',drops:['vf','fd'],tal:[5,10],story:'Die kleinen Wiesenvögel sind den ganzen Tag unterwegs und picken Körner, wo immer sie welche finden. Sie flattern zwar flink davon, werden aber ungemütlich, wenn man ihnen zu nahe kommt. Ihre Federn füllen Kissen und liefern Schreibkiele für die Schreiber der Stadt.'},
- {n:'Wilder Hund',no:7,lv:'10',hp:'230',col:'a:dog',loc:'Große Wiese',drops:['wf'],tal:[12,22],story:'Niemand weiß, ob die weißen Hunde der Wiesen einst zahme Wachhunde waren oder ob sie schon immer wild waren. Sie sind schnell, kräftig und lassen Fremde nicht gern in ihr Revier. Ihr schneeweißes Fell ist selten und wird von Kürschnern teuer bezahlt.'});
+BEST.push({n:'Fuchs',no:5,lv:'5',hp:'81',col:'a:fox',loc:'Große Wiese',drops:['ff','rf'],tal:[6,12],story:'Wo die Wiesen in den Wald übergehen, sieht man sie in der Dämmerung huschen: rote Blitze mit weißer Schwanzspitze. Füchse sind klug, neugierig und leider auch sehr hungrig, weshalb manch ein Hühnerstall bei Looteria schon Besuch bekommen hat. Ihr rotes Fell ist bei Schneidern begehrt.'},
+ {n:'Vogel',no:6,lv:'5',hp:'52',col:'a:bird',loc:'Große Wiese',drops:['vf','fd'],tal:[5,10],story:'Die kleinen Wiesenvögel sind den ganzen Tag unterwegs und picken Körner, wo immer sie welche finden. Sie flattern zwar flink davon, werden aber ungemütlich, wenn man ihnen zu nahe kommt. Ihre Federn füllen Kissen und liefern Schreibkiele für die Schreiber der Stadt.'},
+ {n:'Wilder Hund',no:7,lv:'10',hp:'265',col:'a:dog',loc:'Große Wiese',drops:['wf'],tal:[12,22],story:'Niemand weiß, ob die weißen Hunde der Wiesen einst zahme Wachhunde waren oder ob sie schon immer wild waren. Sie sind schnell, kräftig und lassen Fremde nicht gern in ihr Revier. Ihr schneeweißes Fell ist selten und wird von Kürschnern teuer bezahlt.'});
 }
 const DREX={'Fuchs':[['ff',.8,1,1],['rf',.5,1,1]],'Vogel':[['vf',.8,1,1],['fd',.8,1,2]],'Wilder Hund':[['wf',.8,1,1]]};
 /* ---- Begleiter: Eier ---- */
@@ -2626,7 +2629,7 @@ const SQS=[{id:'egg',n:'Das mysteriöse Ei',desc:'Ein besiegter Gegner hat ein s
  {id:'dgn',n:'Der gefangene Monsterbändiger',desc:'Im Süden der Wiesen von Looteria wurde ein Dungeon entdeckt. Ein Monsterbändiger wird dort gefangen gehalten.',goal:'Retten Sie den Monsterbändiger aus dem Dungeon',giver:'Kurier',rt:'800 Taler',st:()=>{const e=qSt().dg||0;return e===2?'aktiv':e>2?'abgeschlossen':'gesperrt'},det:()=>'Gehen Sie auf den Wiesen von Looteria nach Süden und durchlaufen Sie den Dungeon. Die Schwierigkeit ist egal.',qh:()=>'Nebenquest – Der gefangene Monsterbändiger: Durchlaufen Sie den Dungeon im Süden der Wiesen von Looteria.',tgt:()=>({c:[2345,1105],m:[2022,1640],p:[715,1660],s:[1200,1318]})[SC]||null}];
 Object.defineProperty(window,'__SIDE',{configurable:true,get(){try{return SQS.filter(e=>e.st()!=='gesperrt')}catch(e){return[]}}});
 function dropExtra(m){eggDrop(m);const L=DREX[m.ty.n];if(!L||!window.__st)return;let n=0;for(const e of L){if(Math.random()>=e[1])continue;const q=e[2]+Math.floor(Math.random()*(e[3]-e[2]+1)),d=window.__DROPS.find(x=>x.id===e[0]);window.__st.inv[e[0]]=(window.__st.inv[e[0]]||0)+q;bestDrop(e[0]);addFlt(m.x+34,m.y-62*m.ty.sz-n*20,'+'+q+' '+d.n,'#9be8a0');chatAdd('Beute: '+q+'× '+d.n,'System','#9be8a0');n++}if(n){window.__persist();SFX.play('pickup')}}
-function spawnM(){const TYM=[{n:'Schleim',lv:1,hp:36,dmg:5,sp:.9,sz:1,col:['#8fe36a','#3fa13c'],tal:[3,7]},{n:'Blauschleim',lv:2,hp:60,dmg:8,sp:1.05,sz:1.15,col:['#86c8ff','#3a76c8'],tal:[6,12]},{n:'Großer Schleim',lv:4,hp:160,dmg:14,sp:.8,sz:1.9,col:['#f0a0d8','#b0489c'],tal:[20,35]},{n:'Königsschleim',lv:20,hp:900,dmg:24,sp:.7,sz:2.7,boss:1,col:['#ffd966','#ff9f40'],tal:[150,300]}];
+function spawnM(){const TYM=[{n:'Schleim',lv:1,hp:36,dmg:5,sp:.9,sz:1,col:['#8fe36a','#3fa13c'],tal:[3,7]},{n:'Blauschleim',lv:2,hp:69,dmg:9.2,sp:1.05,sz:1.15,col:['#86c8ff','#3a76c8'],tal:[6,12]},{n:'Großer Schleim',lv:4,hp:184,dmg:16.1,sp:.8,sz:1.9,col:['#f0a0d8','#b0489c'],tal:[20,35]},{n:'Königsschleim',lv:20,hp:900,dmg:24,sp:.7,sz:2.7,boss:1,col:['#ffd966','#ff9f40'],tal:[150,300]}];
  SPM.forEach((e,i)=>{const d=TYM[e[2]],m={ty:d,sc:'m',x:e[0],y:e[1],hx:e[0],hy:e[1],hp:d.hp,mhp:d.hp,dead:0,seed:20+i*1.7,wx:e[0],wy:e[1],wt:0,atkT:0,hit:0,agg:0,fc:1};MON.push(m);rollLv(m)})}
 function aEll(x,y,rx,ry,rot,fill){ctx.beginPath();ctx.ellipse(x,y,rx,ry,rot||0,0,6.283);ctx.fillStyle=fill;ctx.fill();ctx.stroke()}
 function aLeg(x,k,ph,mv,c,h,w){const sw=Math.sin(ph)*4*k*mv;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x*k-w/2*k+sw*.5,-h*k);ctx.lineTo(x*k+w/2*k+sw*.5,-h*k);ctx.lineTo(x*k+w/2*k+sw,0);ctx.lineTo(x*k-w/2*k+sw,0);ctx.closePath();ctx.fill();ctx.stroke()}
@@ -2680,7 +2683,7 @@ const SPM=[[-130,860,0],[-170,1420,0],[90,1330,0],[120,760,0],[330,1420,0],[-330
 function RESERVED_(){}
 window.__walkP=walkP;
 window.__bdQ=()=>{try{return !!qSt().board&&tasks().l.some(t=>!t.a&&!t.done)}catch(e){return false}};
-function potUse(i){const s=window.__st;if(!s||TRANS||hero.fx==='death')return;const q=potSt()[POTK[i]],now=performance.now()/1000;
+function potUse(i){const s=window.__st;if(!s||TRANS||hero.fx==='death')return;if(SC==='s'){toast('Tränke können Sie in der Siedlung nicht benutzen.');return}const q=potSt()[POTK[i]],now=performance.now()/1000;
   if(!q.id){toast('Trank-Slot '+(i+1)+' ist leer.');return}
   const p=window.__POTS.find(x=>x.id===q.id),n=s.inv[q.id]||0;if(!p||n<1){toast('Kein '+(p?p.n:'Trank')+' im Inventar.');return}
   if(now<potCd[i])return;const ef=window.__EFF[q.id],m=window.__lpmax();
@@ -2855,10 +2858,10 @@ function jqTalk(){const q=qSt(),s=window.__st,P=()=>window.__pname();if(q.eq!==2
     if(sn<5){convo(J,[{who:'Jürgen',text:'5 Steine, Chef. Du hast erst '+sn+'. Die Felsen liegen auf den Wiesen von Looteria, Spitzhacke anlegen nicht vergessen.'}],()=>{});return true}
     convo(J,[{who:'Jürgen',text:'Na, das sind ja ordentliche Brocken! Damit kann ich arbeiten.'},{who:P,me:1,text:'Und jetzt?'},{who:'Jürgen',text:'Jetzt lass mich arbeiten. Schau später nochmal vorbei, ich hab noch mehr für dich.'}],
      ()=>{s.inv.sn=Math.max(0,(s.inv.sn||0)-5);q.jq=6;window.__persist();qhUpdate();SFX.play('quest');chatAdd('Hauptquest abgeschlossen: Eine neue Tätigkeit für den König','System','#ffe27a');toast('Hauptquest abgeschlossen: Eine neue Tätigkeit für den König')});return true}
-  if(jq===6){convo(J,[{who:'Jürgen',text:'Ah da bist du ja wieder. Da du ja noch nichts gelernt hast werde ich dir ein Schwert mit den Steinen machen. Aber erst musst du ein wenig Erfahrung mit Monstern sammeln.'},{who:P,me:1,text:'Also muss ich dafür echt noch was tun?!'},{who:'Jürgen',text:'Ja na klar. Im Leben ist nichts umsonst.'},{who:P,me:1,text:'Stimmt schon.'},{who:'Jürgen',text:'Komm wieder wenn du Level 5 als Jäger bist.'}],
-     ()=>{q.jq=7;window.__persist();qhUpdate();SFX.play('accept');chatAdd('Hauptquest angenommen: Ein neues Schwert für den König – Erreichen Sie Jägerlevel 5.','System','#ffe27a');toast('Hauptquest: Ein neues Schwert für den König')});return true}
+  if(jq===6){convo(J,[{who:'Jürgen',text:'Ah da bist du ja wieder. Da du ja noch nichts gelernt hast werde ich dir ein Schwert mit den Steinen machen. Aber erst musst du ein wenig Erfahrung mit Monstern sammeln.'},{who:P,me:1,text:'Also muss ich dafür echt noch was tun?!'},{who:'Jürgen',text:'Ja na klar. Im Leben ist nichts umsonst.'},{who:P,me:1,text:'Stimmt schon.'},{who:'Jürgen',text:'Komm wieder, wenn du Level 10 als Jäger bist.'}],
+     ()=>{q.jq=7;window.__persist();qhUpdate();SFX.play('accept');chatAdd('Hauptquest angenommen: Ein neues Schwert für den König – Erreichen Sie Jägerlevel 10.','System','#ffe27a');toast('Hauptquest: Ein neues Schwert für den König')});return true}
   if(jq===7){const hl=hunterLv();
-    if(hl<5){convo(J,[{who:'Jürgen',text:'Du bist erst Level '+hl+' als Jäger. Komm wieder wenn du Level 5 bist.'}],()=>{});return true}
+    if(hl<10){convo(J,[{who:'Jürgen',text:'Du bist erst Level '+hl+' als Jäger. Komm wieder, wenn du Level 10 bist.'}],()=>{});return true}
     convo(J,[{who:'Jürgen',text:'Hier ein Steinschwert für dich.'},{who:P,me:1,text:'Ouh yeah, danke.'},{who:'Jürgen',text:'Hugo sucht nach dir. Geh bitte zu ihm.'}],()=>{s.inv.ssword=(s.inv.ssword||0)+1;q.jq=8;window.__persist();qhUpdate();SFX.play('quest');chatAdd('Hauptquest abgeschlossen: Ein neues Schwert für den König','System','#ffe27a');chatAdd('Erhalten: Steinschwert. Legen Sie es im Ausrüstungsfenster (C) oder per Klick im Inventar (E) an.','System','#9be8a0');chatAdd('Hauptquest angenommen: Hugo sucht nach Ihnen – Gehen Sie zu Hugo im Rathaus.','System','#ffe27a');toast('Hauptquest abgeschlossen: Ein neues Schwert für den König')});return true}
   if(jq===8){convo(J,[{who:'Jürgen',text:'Hugo sucht nach dir. Geh bitte zu ihm.'}],()=>{});return true}
   if(jq===21){convo(J,[{who:'Jürgen',text:'Hey du!'},{who:P,me:1,text:'Immer noch kein Respekt vor mir?'},{who:'Jürgen',text:'Immer noch schwach?!'},{who:P,me:1,text:'Wie kommst du darauf?'},{who:'Jürgen',text:'All deine Kratzer sagen das!'},{who:P,me:1,text:'Ja, vielleicht bin ich an ’nem Busch hängen geblieben.'},{who:'Jürgen',text:'Wie auch immer. Hier, nimm das. Das ist gerade frisch reingekommen.'}],
@@ -8099,8 +8102,9 @@ function plUpd(){if(!PL)return;const s=S(),D=DEF[PL.t],R=rect();let ok=PL.x>=R.x
  if(ok)for(const q of s.b){if(q.id===PL.mv)continue;if(Math.hypot(PL.x-q.x,(PL.y-q.y)*1.7)<(DEF[q.t].r+D.r)*.7*((D.bk===0||DEF[q.t].bk===0)?.5:1)){ok=false;break}}
  if(ok){const me={t:PL.t,x:PL.x,y:PL.y,rot:PL.rot,lv:PL.lv||1};if(inFP(me,1200,1290,40,1))ok=false;if(ok)for(const q of s.b){if(q.id===PL.mv)continue;if(fpHit(me,q)||fpHit(q,me)){ok=false;break}}}
  PL.ok=ok?1:0}
+let whA=0,whT=0;document.addEventListener('wheel',e=>{if(!PL||SC!=='s'||e.defaultPrevented)return;e.preventDefault();e.stopPropagation();const n=performance.now(),d=e.deltaMode?e.deltaY*33:e.deltaY;if(n-whT>250||whA*d<0)whA=0;whT=n;whA+=d;if(Math.abs(whA)<50)return;const v=whA<0?1:-1;whA=0;if(is3(PL.t))PL.rot=(((PL.rot||0)+15*v)%360+360)%360;else PL.f=v>0?1:0;hintShow()},{passive:false,capture:true});
 function hintShow(){hint.style.display='block';const ed=PL&&PL.mv;
- const t3=is3(PL.t);hint.innerHTML=(ed?(PL.fix?'Bearbeiten: Drehen mit Regler, Q / E · „Verschieben“ zum Versetzen des Gebäudes · ':'Verschieben: Maus bewegen · Linksklick: Übernehmen · '):'Linksklick: Platzieren · ')+(t3?'Q / E: Drehen (R: 15°)':'R: Spiegeln')+' · G: Raster '+(PL&&PL.grid?'(an)':'(aus)')+' · Rechtsklick / Esc: Abbrechen';
+ const t3=is3(PL.t);hint.innerHTML=(ed?(PL.fix?'Bearbeiten: „Verschieben“ zum Versetzen des Gebäudes · ':'Verschieben: Maus bewegen · Linksklick: Übernehmen · '):'Linksklick: Platzieren · ')+(t3?'Mausrad oder Q / E: Drehen':'Mausrad oder R: Spiegeln')+' · G: Raster '+(PL&&PL.grid?'(an)':'(aus)')+' · Rechtsklick / Esc: Abbrechen';
  if(ed||t3){edb.style.display='flex';edb.innerHTML=`<button data-e="ok" style="${BTN}">${ed?'Übernehmen':'Platzieren'}</button>${ed&&PL.fix?`<button data-e="mvb" style="${BTN}">Verschieben</button>`:''}${t3?`<span style="display:flex;align-items:center;gap:6px;color:#f6e3a8;font:700 13px var(--font-ui)">Drehen <input data-e="rot" type="range" min="0" max="359" value="${Math.round(PL.rot||0)}" style="width:150px"><span data-e="rv">${Math.round(PL.rot||0)}°</span></span>`:`<button data-e="fl" style="${BTN}">Spiegeln (R)</button>`}<button data-e="gr" style="${BTN}">Raster (G): ${PL.grid?'an':'aus'}</button><button data-e="rm" style="${BTN}">Abbrechen</button>`;
   edb.querySelectorAll('input[data-e="rot"]').forEach(e=>{e.oninput=()=>{if(PL){PL.rot=+e.value;const rv=edb.querySelector('[data-e="rv"]');if(rv)rv.textContent=Math.round(PL.rot)+'°'}};e.onmousedown=ev=>ev.stopPropagation()});
   edb.querySelectorAll('button[data-e]').forEach(e=>e.onmousedown=ev=>{ev.stopPropagation();ev.preventDefault();const a=e.dataset.e;if(!PL)return;
@@ -8393,8 +8397,8 @@ addEventListener('keydown',e=>{
  const tg=document.activeElement&&document.activeElement.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;
  const k=e.key.toLowerCase();
  if(SC!=='s')return;
- if(k==='escape'){if(PL)plCancel();else if(menu.open||pnEl.style.display==='block'||smEl.style.display==='block'||lagEl.style.display==='block'||tvEl.style.display==='block'||(document.getElementById('bbew')&&document.getElementById('bbew').style.display==='block')){closeAll();window.__escT=performance.now()}else if(SEL){window.__escT=performance.now();SEL=null;infEl.style.display='none'}return}
- if(PL){if(is3(PL.t)&&(k==='r'||k==='e'||k==='q')){PL.rot=(((PL.rot||0)+(k==='q'?-15:15))%360+360)%360;hintShow()}else if(k==='r'){PL.f=PL.f?0:1}else if(k==='g'){gridOn=!gridOn;PL.grid=gridOn?1:0;hintShow()}return}
+ if(k==='escape'){if(PL){window.__escT=performance.now();plCancel()}else if(menu.open||pnEl.style.display==='block'||smEl.style.display==='block'||lagEl.style.display==='block'||tvEl.style.display==='block'||(document.getElementById('bbew')&&document.getElementById('bbew').style.display==='block')){closeAll();window.__escT=performance.now()}else if(SEL){window.__escT=performance.now();SEL=null;infEl.style.display='none'}return}
+ if(PL){if(k==='q'||k==='e'||k==='r')e.stopPropagation();if(is3(PL.t)&&(k==='r'||k==='e'||k==='q')){PL.rot=(((PL.rot||0)+(k==='q'?-15:15))%360+360)%360;hintShow()}else if(k==='r'){PL.f=PL.f?0:1}else if(k==='g'){gridOn=!gridOn;PL.grid=gridOn?1:0;hintShow()}return}
  if(k==='b'){menu.open?closeAll():openMenu();e.stopPropagation()}else if(k==='l'){lagEl.style.display==='block'?(lagEl.style.display='none'):openLager();e.stopPropagation()}
 },true);
 dock.querySelector('#hb1').onmousedown=e=>{e.stopPropagation();menu.open?closeAll():openMenu()};
@@ -8727,9 +8731,9 @@ const UV=(x,y)=>{const dx=(x-OX)/K-LX,dy=(y-OY)/K-LY;return[(dx*D_+dy*B_)/DET,(d
 const FIRE=[0,.15,.31,.63];
 const RM={
  taverne:{n:'Taverne',b:[FIRE,[0,.28,0,.3],[0,.22,.61,1],[.2,.78,.68,1],[.76,1,.71,1]],mask:[[316,193],[345,182],[482,238],[478,287],[430,303],[320,256]],my:.72},
- haus:{n:'Wohnhaus',b:[FIRE,[0,.29,0,.32],[0,.18,.61,1],[.2,.56,.71,1],[.62,1,.71,1]]},
+ haus:{n:'Wohnhaus',b:[FIRE,[0,.29,0,.32],[0,.18,.61,1],[.2,1,.71,1]]},
  schmiede:{n:'Schmiede',b:[[0,.2,.24,.67],[0,.2,0,.25],[0,.2,.75,1],[.2,.72,.77,1],[.7,1,.81,1]]},
- rathaus:{n:'Rathaus',b:[FIRE,[0,.21,0,.3],[0,.17,.61,1],[.3,.68,.79,1],[.72,1,.85,1]]},
+ rathaus:{n:'Rathaus',b:[FIRE,[0,.21,0,.3],[0,.17,.61,1],[.3,.72,.79,1],[.72,1,.85,1]]},
  holz:{n:'Holzfällerhütte',b:[FIRE,[0,.17,.67,1],[.32,.76,.81,1],[.7,1,.77,1]]},
  jaeger:{n:'Jägerhütte',b:[FIRE,[0,.11,.61,1],[.28,.93,.75,1]]},
  steinm:{n:'Steinmetz',b:[FIRE,[0,.21,.59,1],[.17,.43,.81,1],[.4,.65,.83,1],[.65,1,.77,1]]},
@@ -8944,7 +8948,7 @@ setInterval(()=>{try{login()}catch(e){}},5000);
 (function(){
 const FRm=document.getElementById('frame');if(!FRm)return;
 const CYCLE=1200;
-const ov=document.createElement('div');ov.id='dnov';ov.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:3;mix-blend-mode:multiply;background:#fff;transition:background 1.5s linear';
+const ov=document.createElement('canvas');ov.width=ov.height=4;const ovx=ov.getContext('2d');let ovc='';ov.id='dnov';ov.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3;mix-blend-mode:multiply;display:none';
 FRm.appendChild(ov);const stl=document.createElement('style');stl.textContent='#hudl{z-index:6}';document.head.appendChild(stl);
 const ck=document.createElement('div');ck.id='dnck';ck.style.cssText='position:absolute;right:210px;top:20px;padding:4px 12px;border:3px solid #f0c25a;border-radius:14px;background:linear-gradient(180deg,rgba(30,44,90,.95),rgba(18,26,60,.95));color:#f6e3a8;font:800 14px var(--font-ui);z-index:30;pointer-events:none';
 FRm.appendChild(ck);
@@ -8952,7 +8956,7 @@ FRm.appendChild(ck);
 const K=[[0,[255,255,255]],[600,[255,255,255]],[645,[255,196,150]],[690,[150,160,205]],[740,[118,130,196]],[1060,[118,130,196]],[1110,[170,165,205]],[1150,[255,215,190]],[1200,[255,255,255]]];
 function col(t){for(let i=0;i<K.length-1;i++){const a=K[i],b=K[i+1];if(t>=a[0]&&t<=b[0]){const f=(t-a[0])/(b[0]-a[0]);return a[1].map((v,j)=>Math.round(v+(b[1][j]-v)*f))}}return[255,255,255]}
 function tick(){try{const st=window.__st,now=Date.now()/1000,off=(st&&st.dn&&st.dn.off)||0,t=((now+off)%CYCLE+CYCLE)%CYCLE,c=col(t);
- const night=(window.SC==='z');ov.style.background='rgb('+c.join(',')+')';window.__night=Math.max(0,Math.min(1,(255-c[0])/137));
+ const night=(window.SC==='z');{const k=c.join(',');if(k!==ovc){ovc=k;const w=c[0]+c[1]+c[2]>=765;ov.style.display=w?'none':'block';if(!w){ovx.fillStyle='rgb('+k+')';ovx.fillRect(0,0,4,4)}}}window.__night=Math.max(0,Math.min(1,(255-c[0])/137));
  const h=((t/CYCLE*24)+6)%24;window.__gameH=h;const hh=Math.floor(h),mm=Math.floor((h-hh)*60),day=t<645||t>1150;
  ck.textContent=(day?'☀ ':'☾ ')+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')}catch(e){}}
 window.__gameHx=()=>{const st=window.__st,t=((Date.now()/1000+((st&&st.dn&&st.dn.off)||0))%CYCLE+CYCLE)%CYCLE;return((t/CYCLE*24)+6)%24};
@@ -9104,7 +9108,7 @@ function openOdo(){if(!odoEl){odoEl=document.createElement('div');odoEl.style.cs
     document.getElementById('frame').appendChild(odoEl);odoEl.addEventListener('mousedown',e=>e.stopPropagation());addEventListener('keydown',e=>{if(e.key==='Escape')odoEl.style.display='none'})}
   renderOdo();odoEl.style.display='block'}
 
-const GAME_VERSION='0.0.22';
+const GAME_VERSION='0.0.23';
 /* ---- Sound (Platzhalter, per WebAudio synthetisiert) ---- */
 const SFX=(()=>{let ac=null,mg=null;const U=()=>{const s=window.__st;if(!s)return{snd:true,vol:.6,mini:true};if(!s.ui)s.ui={};if(s.ui.mini===undefined)s.ui.mini=true;if(s.ui.snd===undefined)s.ui.snd=true;if(s.ui.vol===undefined)s.ui.vol=.6;return s.ui};
  function ctx(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.connect(ac.destination)}catch(e){return null}}if(ac.state==='suspended')ac.resume();return ac}
@@ -9139,7 +9143,7 @@ let stX=null,stY=null,stK=null,stMv=0;
 setInterval(()=>{try{const h=window.__hero;if(!h)return;if(stX===null||TRANS||hero.fx==='death'){stX=h.x;stY=h.y;return}
   const d=Math.hypot(h.x-stX,h.y-stY);stX=h.x;stY=h.y;const mv=d>.4&&d<150&&!h.atk&&!h.fx;
   if(!mv){stK=null;return}
-  const fps=hkeys.shift?7.87:9.6,k=Math.floor((performance.now()/1000*fps-6.5)/5.33);
+  const fps=hkeys.shift||window.__home?7.87:9.6,k=Math.floor((performance.now()/1000*fps-6.5)/5.33);
   if(stK===null){stK=k;return}if(k!==stK){stK=k;SFX.play(SC==='c'?'stepS':'stepG')}}catch(e){}},25);
 {const f=document.createElement('div');f.id='fpslbl';f.textContent='FPS: –';f.style.cssText='position:absolute;left:408px;top:34px;z-index:15;pointer-events:none;font:800 13px var(--font-ui);color:rgba(246,227,168,.8);text-shadow:0 1px 3px #000,0 0 3px #000';document.getElementById('frame').appendChild(f);
  let n=0,t0=performance.now();const tick=()=>{n++;const t=performance.now();if(t-t0>=500){const fp=Math.round(n*1000/(t-t0));f.textContent='FPS: '+fp;f.style.color=fp>=58?'#7dff7d':fp>=50?'#ffe14a':fp>=40?'#ff9a2e':'#ff4a4a';n=0;t0=t}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
@@ -9232,9 +9236,9 @@ function rollLv(m){const r=LVR[m.ty.n];if(!r){m.lv=m.ty.lv;m.dmg=m.ty.dmg;return
 const BEST=[
  {n:'Schleim',no:1,lv:'1–3',hp:'36–47',col:'#8fe36a',loc:'Wiesen von Looteria',drops:['sg'],tal:[3,7],
   story:'Man sagt, die Schleime der Looteria-Wiesen entstehen aus dem Morgentau, der auf den Blüten liegt. Sie fressen Gras und Blütenblätter und hinterlassen klebrige Spuren. Die Bauern ärgern sich über sie, wirklich gefährlich sind sie aber selten. Die Kinder der Stadt sammeln den Schleim gern zum Basteln.'},
- {n:'Blauschleim',no:2,lv:'4–6',hp:'78–96',col:'#86c8ff',loc:'Wiesen von Looteria',drops:['sb'],tal:[6,12],
+ {n:'Blauschleim',no:2,lv:'4–6',hp:'90–110',col:'#86c8ff',loc:'Wiesen von Looteria',drops:['sb'],tal:[6,12],
   story:'Wo der Tau länger liegt, wird der Schleim kühl und blau. Blauschleime sind flinker und zäher als ihre grünen Verwandten und springen gern aus dem hohen Gras, wenn man ihnen zu nahe kommt. Händler schätzen ihren kühlen Schleim für Umschläge und Salben.'},
- {n:'Großer Schleim',no:3,lv:'7–10',hp:'232–304',col:'#f0a0d8',loc:'Wiesen von Looteria',drops:['sp'],tal:[10,20],
+ {n:'Großer Schleim',no:3,lv:'7–10',hp:'267–350',col:'#f0a0d8',loc:'Wiesen von Looteria',drops:['sp'],tal:[10,20],
   story:'Wenn sich viele Schleime zusammentun, heißt es, verschmelzen sie zu einem rosa Riesen. Er bewegt sich langsam, aber sein Hunger ist gewaltig, und ein Treffer seines Körpers wirft selbst Erwachsene um. Die alten Bauern nennen ihn „den Rosa Riesen“ und erzählen ihren Enkeln, dass er nur schläft, wenn der Mond voll ist.'},
  {n:'Königsschleim',no:4,lv:'20–25',hp:'1980–2655',col:'rainbow',loc:'Wiesen von Looteria',drops:['sr'],tal:[150,300],boss:1,
   story:'Wer den Schleimen der Wiese lange genug zusieht, merkt, dass einer von ihnen den anderen nicht gleicht. Er trägt eine Krone, glänzt in allen Farben des Regenbogens und lässt sich von seinem Hofstaat umhüpfen. Niemand weiß, woher er kam. Man sagt nur, dass er nur selten erscheint und dass sein Schleim ein Vermögen wert ist.'}];
@@ -9271,7 +9275,7 @@ function jQuestList(){const q=qSt(),L=[];
     if(jq>=4){const sn=window.__st.inv.sn||0,st2=jq===4?'verfügbar':jq===5?(sn>=5?'bereit zur Abgabe':'aktiv'):'abgeschlossen';
      const det2=jq===4?'Sprechen Sie mit Jürgen, dem Schmied, um diese Quest anzunehmen.':jq===5?(sn>=5?'Bringen Sie die 5 Steine zu Jürgen.':'Bauen Sie auf den Wiesen von Looteria mit der Holzspitzhacke Steine ab und bringen Sie sie zu Jürgen: '+sn+'/5 im Besitz. Legen Sie die Spitzhacke dazu an (C oder Inventar) und klicken Sie auf einen Felsen.'):'';
      L.push({i:16,Q:{n:'Eine neue Tätigkeit für den König',desc:'Jürgen will Ihnen ein neues Schwert schmieden – und braucht dafür auch Steine.',goal:'Beschaffen Sie 5 Steine für Jürgen',giver:'Jürgen',rt:'Holzspitzhacke'},st:st2,det:det2,locked:false});
-     if(jq>=6){const hl=window.__hunterLv?window.__hunterLv():0;L.push({i:17,Q:{n:'Ein neues Schwert für den König',desc:'Jürgen will Ihnen aus den Steinen ein Schwert schmieden – doch zuerst brauchen Sie Erfahrung im Kampf.',goal:'Erreichen Sie Level 5 als Jäger',giver:'Jürgen',rt:'Schwert'},st:jq===6?'verfügbar':jq>=8?'abgeschlossen':hl>=5?'bereit zur Abgabe':'aktiv',det:jq===6?'Sprechen Sie mit Jürgen, dem Schmied, um diese Quest anzunehmen.':jq>=8?'':hl>=5?'Jägerlevel 5 erreicht! Kehren Sie zu Jürgen zurück, um Ihr Schwert abzuholen.':'Sammeln Sie im Kampf gegen Monster Erfahrung und erreichen Sie Jägerlevel 5 (aktuell: '+hl+'/5). Kehren Sie dann zu Jürgen zurück.',locked:false});
+     if(jq>=6){const hl=window.__hunterLv?window.__hunterLv():0;L.push({i:17,Q:{n:'Ein neues Schwert für den König',desc:'Jürgen will Ihnen aus den Steinen ein Schwert schmieden – doch zuerst brauchen Sie Erfahrung im Kampf.',goal:'Erreichen Sie Level 10 als Jäger',giver:'Jürgen',rt:'Schwert'},st:jq===6?'verfügbar':jq>=8?'abgeschlossen':hl>=10?'bereit zur Abgabe':'aktiv',det:jq===6?'Sprechen Sie mit Jürgen, dem Schmied, um diese Quest anzunehmen.':jq>=8?'':hl>=10?'Jägerlevel 10 erreicht! Kehren Sie zu Jürgen zurück, um Ihr Schwert abzuholen.':'Sammeln Sie im Kampf gegen Monster Erfahrung und erreichen Sie Jägerlevel 10 (aktuell: '+hl+'/10). Kehren Sie dann zu Jürgen zurück.',locked:false});
       if(jq>=11&&window.__hugoJ)window.__hugoJ(jq).forEach(e=>L.push(e));else L.push({i:18,Q:{n:'???',desc:'',goal:'',giver:'?',rt:'?'},st:'gesperrt',det:'',locked:true,req:'Weitere Aufgaben des Schmieds Jürgen folgen in einem späteren Update.'})}
      else L.push({i:17,Q:{n:'???',desc:'',goal:'',giver:'?',rt:'?'},st:'gesperrt',det:'',locked:true,req:'Schließen Sie die Quest „Eine neue Tätigkeit für den König“ ab.'})}
     else L.push({i:16,Q:{n:'???',desc:'',goal:'',giver:'?',rt:'?'},st:'gesperrt',det:'',locked:true,req:'Schließen Sie die Quest „Ein neues Schwert für den König“ ab.'})}}
@@ -9683,7 +9687,7 @@ function qhUpdate(){const b=document.getElementById('qhb');if(!b)return;const q=
   if(q.eq===2&&(q.jq||0)===10&&!trkTask()){b.textContent='Hauptquest – Hugos Überraschung: Berichten Sie Hugo im Rathaus.';return}
   if(q.eq===2&&(q.jq||0)===9&&!trkTask()){b.textContent='Hauptquest – Hugos Überraschung: Gehen Sie nach Norden, hinter das Rathaus.';return}
   if(q.eq===2&&(q.jq||0)===8&&!trkTask()){b.textContent='Hauptquest – Hugo sucht Sie: Gehen Sie zum Rathaus.';return}
-  if(q.eq===2&&(q.jq||0)<8&&!trkTask()){const jq=q.jq||0,eh=(window.__st.inv.eh||0),sn=(window.__st.inv.sn||0);if(jq>=6){b.textContent='Hauptquest – Ein neues Schwert für den König: '+(jq===6?'Sprechen Sie mit Jürgen, dem Schmied.':'Erreichen Sie Level 5 als Jäger ('+Math.min(5,window.__hunterLv())+'/5).');return}if(jq>=4){b.textContent='Hauptquest – Eine neue Tätigkeit für den König: '+(jq===4?'Sprechen Sie mit Jürgen, dem Schmied.':sn>=5?'Bringen Sie die 5 Steine zu Jürgen.':'Bauen Sie auf den Wiesen von Looteria 5 Steine ab und bringen Sie sie zu Jürgen ('+sn+'/5).');return}b.textContent='Hauptquest – Ein neues Schwert für den König: '+(jq===0?'Sprechen Sie mit Jürgen, dem Schmied.':jq===1?'Holen Sie bei Karl 2 Blöcke Holz (links vom Getränkestand).':jq===2?'Bringen Sie das Holz zu Jürgen.':eh>=10?'Bringen Sie die 10× Eichenholz zu Jürgen.':'Fällen Sie auf der Großen Wiese 10× Eichenholz und bringen Sie es zu Jürgen ('+Math.min(10,eh)+'/10).');return}if(egOffer()){b.textContent='Hauptquest – Wie laufen Sie denn rum?!: Sprechen Sie mit Hugo im Rathaus.';return}if(q.eq===1){b.textContent='Hauptquest – Wie laufen Sie denn rum?!: Sprechen Sie mit Jürgen, dem Schmied, in seiner Schmiede im Süden des Dorfes.';return}if(q.board===1){b.textContent=(q.daily||0)>=5?'Hauptquest – Tägliche Aufgaben abgeschlossen! Kehren Sie zu Hugo im Rathaus zurück.':'Hauptquest – Tägliche Aufgaben: Erledigen Sie 5 Aufgaben am Schwarzen Brett bei Odo ('+Math.min(5,q.daily||0)+'/5).';return}if(q.hugo===1){b.textContent='Hauptquest – Gehen Sie zu Hugo im Rathaus im Norden des Dorfes.';return}if(q.odo===1){b.textContent='Hauptquest – Gehen Sie zu Odo und lassen Sie sich seine Ware zeigen.';return}if(q.pot===1){b.textContent=(q.bought||0)>=5?'Hauptquest – Heiltränke besorgen abgeschlossen! Kehren Sie zu Elias zurück.':'Hauptquest – Heiltränke besorgen: Kaufen Sie 5 Kleine Heiltränke bei Fenn, dem Getränkespezialisten ('+Math.min(5,q.bought||0)+'/5)';return}b.textContent=!Q?'Keine aktive Quest. Weitere Aufgaben folgen bald.':q.st===0?(q.i===0?QHTXT:'Elias hat eine neue Hauptquest für Sie: '+Q.n+'.'):q.st===1?'Hauptquest – '+Q.n+': Besiegen Sie '+Q.need+' '+Q.col+' ('+q.n+'/'+Q.need+')':'Hauptquest '+Q.n+' abgeschlossen! Kehren Sie zu Elias auf den Marktplatz zurück.'}
+  if(q.eq===2&&(q.jq||0)<8&&!trkTask()){const jq=q.jq||0,eh=(window.__st.inv.eh||0),sn=(window.__st.inv.sn||0);if(jq>=6){b.textContent='Hauptquest – Ein neues Schwert für den König: '+(jq===6?'Sprechen Sie mit Jürgen, dem Schmied.':'Erreichen Sie Level 10 als Jäger ('+Math.min(10,window.__hunterLv())+'/10).');return}if(jq>=4){b.textContent='Hauptquest – Eine neue Tätigkeit für den König: '+(jq===4?'Sprechen Sie mit Jürgen, dem Schmied.':sn>=5?'Bringen Sie die 5 Steine zu Jürgen.':'Bauen Sie auf den Wiesen von Looteria 5 Steine ab und bringen Sie sie zu Jürgen ('+sn+'/5).');return}b.textContent='Hauptquest – Ein neues Schwert für den König: '+(jq===0?'Sprechen Sie mit Jürgen, dem Schmied.':jq===1?'Holen Sie bei Karl 2 Blöcke Holz (links vom Getränkestand).':jq===2?'Bringen Sie das Holz zu Jürgen.':eh>=10?'Bringen Sie die 10× Eichenholz zu Jürgen.':'Fällen Sie auf der Großen Wiese 10× Eichenholz und bringen Sie es zu Jürgen ('+Math.min(10,eh)+'/10).');return}if(egOffer()){b.textContent='Hauptquest – Wie laufen Sie denn rum?!: Sprechen Sie mit Hugo im Rathaus.';return}if(q.eq===1){b.textContent='Hauptquest – Wie laufen Sie denn rum?!: Sprechen Sie mit Jürgen, dem Schmied, in seiner Schmiede im Süden des Dorfes.';return}if(q.board===1){b.textContent=(q.daily||0)>=5?'Hauptquest – Tägliche Aufgaben abgeschlossen! Kehren Sie zu Hugo im Rathaus zurück.':'Hauptquest – Tägliche Aufgaben: Erledigen Sie 5 Aufgaben am Schwarzen Brett bei Odo ('+Math.min(5,q.daily||0)+'/5).';return}if(q.hugo===1){b.textContent='Hauptquest – Gehen Sie zu Hugo im Rathaus im Norden des Dorfes.';return}if(q.odo===1){b.textContent='Hauptquest – Gehen Sie zu Odo und lassen Sie sich seine Ware zeigen.';return}if(q.pot===1){b.textContent=(q.bought||0)>=5?'Hauptquest – Heiltränke besorgen abgeschlossen! Kehren Sie zu Elias zurück.':'Hauptquest – Heiltränke besorgen: Kaufen Sie 5 Kleine Heiltränke bei Fenn, dem Getränkespezialisten ('+Math.min(5,q.bought||0)+'/5)';return}b.textContent=!Q?'Keine aktive Quest. Weitere Aufgaben folgen bald.':q.st===0?(q.i===0?QHTXT:'Elias hat eine neue Hauptquest für Sie: '+Q.n+'.'):q.st===1?'Hauptquest – '+Q.n+': Besiegen Sie '+Q.need+' '+Q.col+' ('+q.n+'/'+Q.need+')':'Hauptquest '+Q.n+' abgeschlossen! Kehren Sie zu Elias auf den Marktplatz zurück.'}
 function questKill(m){const q=qSt(),Q=QS[q.i];if(!Q||q.st!==1||m.ty.n!==Q.mon)return;q.n=Math.min(Q.need,q.n+1);
   if(q.n>=Q.need){q.st=2;chatAdd('Hauptquest abgeschlossen: '+Q.n+' – kehren Sie zu Elias zurück!','System','#ffe27a');toast('Hauptquest abgeschlossen: '+Q.n)}
   else chatAdd('Hauptquest „'+Q.n+'": '+q.n+'/'+Q.need,'System','#ffe27a');
@@ -9736,7 +9740,7 @@ const POTK=['a','b'],potEl=[],potCd=[0,0];let escEl=null;
 function potSt(){const s=window.__st;if(!s.pot)s.pot={a:{id:null,pct:40},b:{id:null,pct:30},on:true};return s.pot}
 const potType=id=>(window.__EFF&&window.__EFF[id]&&window.__EFF[id][0])||'';
 function potAssign(i,id){const P=potSt();P[POTK[i]].id=id||null;window.__persist();potDraw();if(escEl&&escEl.style.display==='block')renderEsc()}
-function potDraw(){const P=potSt(),pots=window.__POTS||[];POTK.forEach((k,i)=>{const el=potEl[i];if(!el)return;const q=P[k],p=pots.find(x=>x.id===q.id),n=p?(window.__st.inv[p.id]||0):0;
+function potDraw(){const P=potSt(),pots=window.__POTS||[];POTK.forEach((k,i)=>{const el=potEl[i];if(!el)return;el.style.opacity=SC==='s'?.4:1;const q=P[k],p=pots.find(x=>x.id===q.id),n=p?(window.__st.inv[p.id]||0):0;
   el.innerHTML=`<span style="position:absolute;left:5px;top:2px;font-weight:800;font-size:12px;color:#25305a">${p?(potType(p.id)==='ep'?'MP':'HP')+' ≤'+q.pct+'%':'Trank'}</span>`+(p?`<div style="position:absolute;left:12px;top:14px;transform:scale(.85);transform-origin:0 0;opacity:${n?1:.35};pointer-events:none">${window.__dIcon(p)}</div><span style="position:absolute;right:5px;bottom:2px;font-weight:800;font-size:14px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none">${n}</span>`:`<span style="position:absolute;left:0;right:0;top:20px;text-align:center;font-size:28px;color:rgba(37,48,90,.4);pointer-events:none">+</span>`);
   el.title=p?p.n+' – nutzt sich automatisch bei '+(potType(p.id)==='ep'?'MP':'HP')+' ≤ '+q.pct+' % (Klick: Einstellungen, Rechtsklick oder Taste '+(i?'R':'Q')+': sofort benutzen)':'Tränke-Slot: Trank aus dem Inventar (E) hierher ziehen oder per Klick einstellen'})}
 function potInit(){const base=document.querySelector('#hudl .slot');if(!base)return;{const s0=window.__st;if(s0){const iv=s0.inv||(s0.inv={}),n=(iv.ep1||0)+(iv.ep2||0);if('ep1' in iv||'ep2' in iv){delete iv.ep1;delete iv.ep2;if(n)iv.mp1=(iv.mp1||0)+n}if(s0.pot)['a','b'].forEach(k=>{if(s0.pot[k]&&(s0.pot[k].id==='ep1'||s0.pot[k].id==='ep2'))s0.pot[k].id='mp1'});window.__persist()}}const par=base.parentElement;
@@ -9757,7 +9761,7 @@ function potInit(){const base=document.querySelector('#hudl .slot');if(!base)ret
     bk.onmousedown=e=>{e.stopPropagation();dispatchEvent(new KeyboardEvent('keydown',{code:'KeyJ',key:'j',bubbles:true}))};bx.insertBefore(bk,bg);bx.style.display='flex';bx.style.gap='8px'}}
   const rI=window.renderInv;if(rI)window.renderInv=()=>{rI();document.querySelectorAll('#frame [data-u]').forEach(c=>{c.draggable=true;c.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.dataset.u)}})};
   setInterval(potTick,250)}
-function potTick(){const s=window.__st;if(!s||TRANS||hero.fx==='death'||!s.pot||!s.pot.on)return;const now=performance.now()/1000;
+function potTick(){const s=window.__st;if(!s||TRANS||SC==='c'||SC==='s'||hero.fx==='death'||!s.pot||!s.pot.on)return;const now=performance.now()/1000;
   POTK.forEach((k,i)=>{const q=s.pot[k];if(!q.id||now<potCd[i])return;const p=window.__POTS.find(x=>x.id===q.id),n=s.inv[q.id]||0;if(!p||n<1)return;const ef=window.__EFF[q.id],m=window.__lpmax();
     let ok=false;if(ef[0]==='lp')ok=s.lp>0&&s.lp<m&&s.lp/m*100<=q.pct;else if(ef[0]==='ep')ok=s.ep<100&&s.ep<=q.pct;
     if(!ok)return;
@@ -9823,7 +9827,7 @@ function netOpen(){const C=netCl();if(NET.ws&&NET.ws.readyState<=1)return;
   ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}netMsg(m)};
   ws.onclose=()=>{NET.subs={};clearInterval(NET.hb);NET.joined=false;NET.peers={};NET.pres={};NET.ws=null;NET.retry=Date.now()+3000;netUi()};
   ws.onerror=()=>{}}
-function netJoin(){const C=netCl();NET.joined=false;NET.pres={};NET.peers={};
+function netJoin(){const C=netCl();NET.S=null;NET.joined=false;NET.pres={};NET.peers={};
   netSend(netTopic(),'phx_join',{config:{broadcast:{ack:false,self:false},presence:{key:C.uid()},private:false},access_token:C.tok()})}
 function netChatIn(m,ch){const d=(m.payload&&m.payload.payload)||{};if(!d.u||d.u===netCl().uid()||typeof d.t!=='string')return;const t=d.t.slice(0,140).trim();if(!t)return;chatAdd(t,ch,ch==='Welt'?'#9be8ff':(ch==='Gebiet'?'#ffe27a':'#ffffff'),String(d.n||'Spieler').slice(0,20))}
 function netMsg(m){
@@ -9833,14 +9837,39 @@ function netMsg(m){
     netSend(netTopic(),'presence',{type:'presence',event:'track',payload:{name:window.__pname(),lv:(window.__st&&__st.lvl)||1}});netUi();return}
   if(m.event==='phx_reply'&&m.payload&&m.payload.status==='error'){NET.joined=false;return}
   if(m.event==='presence_state'){NET.pres={};for(const k in m.payload)NET.pres[k]=(m.payload[k].metas||[{}])[0];netCheckFull();netUi();return}
-  if(m.event==='presence_diff'){const j=m.payload.joins||{},l=m.payload.leaves||{};for(const k in l){if(!(k in j)){delete NET.pres[k];delete NET.peers[k]}}for(const k in j)NET.pres[k]=(j[k].metas||[{}])[0];netCheckFull();netUi();return}
+  if(m.event==='presence_diff'){const j=m.payload.joins||{},l=m.payload.leaves||{};for(const k in l){if(!(k in j)){delete NET.pres[k];delete NET.peers[k]}}for(const k in j){if(k!==me&&!NET.pres[k])NET.force=performance.now()+100+Math.random()*500;NET.pres[k]=(j[k].metas||[{}])[0]}netCheckFull();netUi();return}
   if(m.event==='broadcast'&&m.payload&&m.payload.event==='p'){const d=m.payload.payload||{};if(!d.u||d.u===me)return;
     let p=NET.peers[d.u];if(!p){p=NET.peers[d.u]={rp:true,u:d.u,x:d.x,y:d.y};}
-    {const n_=performance.now(),B=p.B||(p.B=[]),L=B[B.length-1];if(L&&Math.hypot(L.x-d.x,L.y-d.y)>400)B.length=0;else if(L&&n_-L.t>600)B.push({t:n_-250,x:L.x,y:L.y,f:L.f,a:L.a});B.push({t:n_,x:d.x,y:d.y,f:d.f,a:d.a});if(B.length>12)B.shift()}p.tl=Object.keys(TOOLS)[d.tl|0]||null;if(d.tl==null||d.tl<0)p.tl=null;p.tx=d.x;p.ty=d.y;if(!p.f){p.f=d.f;p.a=d.a}p.r=(d.r|0)&31;p.w=WPV[d.w|0]?d.w|0:0;if(p.lks!==d.lk){p.lks=d.lk;p.lk=lkDec(d.lk)}p.pe=Array.isArray(d.pe)?d.pe.map(k=>k|0).filter(k=>k>=0&&k<PKEY.length).slice(0,3):[];p.n=d.n||'Spieler';p.l=d.l||1;p.seen=performance.now();if(Math.hypot(p.x-d.x,p.y-d.y)>400){p.x=d.x;p.y=d.y}}}
+    netTake(p,d);p.tl=Object.keys(TOOLS)[d.tl|0]||null;if(d.tl==null||d.tl<0)p.tl=null;p.tx=d.x;p.ty=d.y;if(!p.f){p.f=d.f;p.a=d.a}p.r=(d.r|0)&31;p.w=WPV[d.w|0]?d.w|0:0;if(p.lks!==d.lk){p.lks=d.lk;p.lk=lkDec(d.lk)}p.pe=Array.isArray(d.pe)?d.pe.map(k=>k|0).filter(k=>k>=0&&k<PKEY.length).slice(0,3):[];p.n=d.n||'Spieler';p.l=d.l||1;p.seen=performance.now();if(Math.hypot(p.x-d.x,p.y-d.y)>400){p.x=d.x;p.y=d.y}}}
 function netCheckFull(){const n=Object.keys(NET.pres).length;
   if(n>NETMAX&&NET.tries<30){if(NET.manual){toast('Kanal '+NET.ch+' ist voll.');NET.manual=false;NET.want=NET.prev||1}else{NET.want=NET.ch+1;NET.tries++}}else if(NET.joined)NET.prev=NET.ch}
-function netOthers(){const now=performance.now(),a=[];for(const u in NET.peers){const p=NET.peers[u];if(now-p.seen>7000){delete NET.peers[u];continue}netPos(p,now);a.push(p)}return a}
-function netPos(p,now){const B=p.B;if(!B||!B.length)return;const t=now-320;while(B.length>2&&B[1].t<=t)B.shift();const A=B[0],C=B[1];if(!C||t<=A.t){p.x=A.x;p.y=A.y;p.f=A.f;p.a=C?A.a:t-A.t>(/walk|run/.test(A.a)?150:2500)?'idle':A.a;return}const k=Math.min(1,(t-A.t)/Math.max(1,C.t-A.t));p.x=A.x+(C.x-A.x)*k;p.y=A.y+(C.y-A.y)*k;p.f=C.f||A.f;p.a=Math.hypot(C.x-A.x,C.y-A.y)>2?(C.a==='run'||A.a==='run'?'run':'walk'):k<1&&!/walk|run/.test(A.a)?A.a:/walk|run/.test(C.a)?'idle':C.a}
+function netOthers(){const now=performance.now(),a=[];for(const u in NET.peers){const p=NET.peers[u];if(now-p.seen>12000){delete NET.peers[u];continue}netPos(p,now);a.push(p)}return a}
+/* ---- Sparsames Senden: Ort + Geschwindigkeit; neue Nachricht nur, wenn die Mitspieler sonst etwas Falsches sähen ---- */
+const NH=[];
+function netSamp(ts){const L=NH[NH.length-1];if(L&&(ts<=L.t||Math.hypot(hero.x-L.x,hero.y-L.y)>200||L.sc!==SC))NH.length=0;NH.push({t:ts,x:hero.x,y:hero.y,sc:SC});while(NH.length>90||(NH.length>2&&ts-NH[0].t>1200))NH.shift()}
+function netVel(){const n=NH.length;if(n<2)return[0,0];const A=NH[n-1];let i=n-2;while(i>0&&A.t-NH[i].t<90)i--;const p=NH[n-2];if(Math.hypot(A.x-p.x,A.y-p.y)<.05)return[0,0];while(i<n-2&&Math.hypot(NH[i+1].x-NH[i].x,NH[i+1].y-NH[i].y)<.05)i++;const B=NH[i],d=A.t-B.t;return d>0?[(A.x-B.x)/d,(A.y-B.y)/d]:[0,0]}
+const netErr=(S,h)=>Math.hypot(S.x+S.vx*(h.t-S.t)-h.x,S.y+S.vy*(h.t-S.t)-h.y);
+function netAlone(me){for(const k in NET.pres)if(k!==me)return false;for(const k in NET.peers)return false;return true}
+function netShare(C,now){if(!NET.sc||!NET.joined||!NH.length||netAlone(C.uid())||now-NET.lastSend<90)return;
+  const H=NH[NH.length-1],S=NET.S,v=netVel(),mv=!!(v[0]||v[1]),A_=netAct(now),a=mv?(hkeys.shift||window.__home?'run':'walk'):A_.a;
+  const l=(window.__st&&__st.lvl)||1,r=armSet(),w=WPV.indexOf(myWp()),lk=myLook()?lkEnc(myLook()):'',pe=petAct().map(p=>PKEY.indexOf(p.m)),n=window.__pname(),k=[a,mv?'':A_.k+hero.face,l,r,w,lk,pe,n].join('|');
+  if(S&&k===S.k&&!(NET.force&&now>NET.force)&&netErr(S,H)<=7&&H.t-S.t<(mv?2500:5000))return;
+  let q=null;if(S)for(let i=NH.length-2;i>=0&&NH[i].t>S.t;i--)if(netErr(S,NH[i])<2.5){if(H.t-NH[i].t>15)q=[Math.round(H.t-NH[i].t),Math.round(NH[i].x),Math.round(NH[i].y)];break}
+  NET.force=0;NET.lastSend=now;const X=Math.round(H.x*10)/10,Y=Math.round(H.y*10)/10,vx=+v[0].toFixed(4),vy=+v[1].toFixed(4);NET.S={t:H.t,x:X,y:Y,vx,vy,k};
+  netSend(netTopic(),'broadcast',{type:'broadcast',event:'p',payload:{u:C.uid(),n,l,x:X,y:Y,v:[vx,vy],q,f:hero.face,a,tl:A_.tl,r,w,lk,pe}})}
+/* Empfang: Stützpunkte sammeln, 320 ms verzögert abspielen, dahinter mit der Geschwindigkeit weiterrechnen */
+const nz=(v,m)=>Number.isFinite(+v)?Math.max(-m,Math.min(m,+v)):0;
+function netTake(p,d){const n=performance.now(),B=p.B||(p.B=[]);let L=B[B.length-1];const V=Array.isArray(d.v)?[nz(d.v[0],2),nz(d.v[1],2)]:null,e={t:n,x:+d.x||0,y:+d.y||0,f:d.f,a:d.a,vx:V?V[0]:0,vy:V?V[1]:0,nw:!!V};
+  if(L&&Math.hypot(L.x+L.vx*(n-L.t)-e.x,L.y+L.vy*(n-L.t)-e.y)>400){B.length=0;L=null}
+  if(L){if(Array.isArray(d.q)){const t=n-nz(d.q[0],1500);if(t>L.t+5&&t<n-5)B.push({t,x:nz(d.q[1],1e5),y:nz(d.q[2],1e5),f:L.f,a:L.a,vx:0,vy:0,nw:true})}else if(!V&&n-L.t>600)B.push({t:n-250,x:L.x,y:L.y,f:L.f,a:L.a,vx:0,vy:0})}
+  B.push(e);if(B.length>14)B.shift()}
+function netPos(p,now){const B=p.B;if(!B||!B.length)return;const t=now-320;while(B.length>1&&B[1].t<=t)B.shift();const A=B[0],C=B[1],go=/walk|run/;let x,y;
+  if(!C||t<=A.t){const d=Math.max(0,Math.min(3200,t-A.t));x=A.x+A.vx*d;y=A.y+A.vy*d;p.f=A.f;p.a=!C&&t-A.t>(A.nw?(go.test(A.a)?3200:11000):go.test(A.a)?150:2500)?'idle':A.a}
+  else{const k=Math.min(1,(t-A.t)/Math.max(1,C.t-A.t));x=A.x+(C.x-A.x)*k;y=A.y+(C.y-A.y)*k;const m=Math.hypot(C.x-A.x,C.y-A.y)>2;p.f=m&&!(A.vx||A.vy)?C.f||A.f:A.f||C.f;p.a=m?(C.a==='run'||A.a==='run'?'run':'walk'):!go.test(A.a)?A.a:go.test(C.a)?'idle':C.a}
+  /* Abweichungen zwischen Vorhersage und Wirklichkeit weich ausgleichen statt springen */
+  const dt=p.pt?now-p.pt:0,g=C&&t>A.t?Math.max(1,C.t-A.t):0,vx=g?(C.x-A.x)/g:t>A.t?A.vx:0,vy=g?(C.y-A.y)/g:t>A.t?A.vy:0;let ox=0,oy=0;
+  if(p.pt&&dt<400){ox=(p.ox||0)+p.gx+vx*dt-x;oy=(p.oy||0)+p.gy+vy*dt-y;if(Math.hypot(ox,oy)>120)ox=oy=0;const s=Math.exp(-dt/160);ox*=s;oy*=s}
+  p.ox=ox;p.oy=oy;p.gx=x;p.gy=y;p.pt=now;p.x=x+ox;p.y=y+oy}
 window.__netPos=netPos;
 function drawOther(o,t){const wk_=(o.a==='chop'||o.a==='mine')&&o.tl,at_=o.a==='attack',a_=at_?'attack':o.a==='run'||o.a==='walk'?o.a:'idle';if(!at_)o.a0=0;else if(!o.a0)o.a0=t;o.tlo=wk_?{tool:o.tl,chop:o.a,ph:(t/.95+.3)%1}:null;const fr=heroFrame(a_,hF(a_,o.f)||'SW',at_?(t-o.a0)%1:t+(o.u.charCodeAt(0)%7)*.37,o.r||0,o);
   const sc=.6,kk=fr[5]||1,w=fr[3]*sc*kk,h=fr[4]*sc*kk,ox=(fr[6]||0)*sc,oy=(fr[7]||0)*sc,hl=(fr.hl||(fr[5]?261:fr[4]))*sc,X=o.x*Z+CXO,Y=o.y*Z+CYO;
@@ -9859,7 +9888,7 @@ function netInit(){const f=document.getElementById('frame');netEl=document.creat
   netPop=document.createElement('div');netPop.style.cssText='position:absolute;right:14px;bottom:188px;z-index:41;padding:10px 14px;border-radius:10px;border:2px solid #f0c25a;background:rgba(30,44,90,.97);color:#f6e3a8;font:700 14px var(--font-ui);display:none';
   [netEl,netPop].forEach(e=>{f.appendChild(e);e.addEventListener('mousedown',ev=>ev.stopPropagation())});
   netEl.onclick=()=>{netPop.style.display=netPop.style.display==='block'?'none':'block';if(netPop.style.display==='block')netPopDraw()};
-  setInterval(netTick,200)}
+  setInterval(netTick,100)}
 function netAct(now){if(window.__ind||hero.fx==='death')return{a:'idle',tl:-1,k:'idle'};const t=chTool();if(hero.atk)NET.atT=now;if(t)return{a:t.chop,tl:Object.keys(TOOLS).indexOf(t.tool),k:t.chop+t.tool};const a=now-(NET.atT||-1e9)<700?'attack':'idle';return{a,tl:-1,k:a}}
 function netTick(){const C=netCl();if(!C.ready||!C.tok||!C.tok()){return}
   const want=(SC==='c'||SC==='m'||SC==='p')&&!TRANS?SC:null;netUi();
@@ -9869,9 +9898,7 @@ function netTick(){const C=netCl();if(!C.ready||!C.tok||!C.tok()){return}
     if(want){NET.sc=want;NET.ch=NET.want;if(!NET.ws||NET.ws.readyState>1){if(Date.now()>=NET.retry)netOpen()}else if(NET.ws.readyState===1)netJoin()}}
   if(NET.sc&&(!NET.ws||NET.ws.readyState>1)&&Date.now()>=NET.retry)netOpen();
   const now=performance.now();
-  if(NET.sc&&NET.joined&&now-NET.lastSend>180&&(now-NET.mv<700||now-NET.lastSend>1500||netAct(now).k!==NET.sk||Math.hypot(hero.x-NET.px,hero.y-NET.py)>.3)){NET.lastSend=now;const mv=Math.hypot(hero.x-NET.px,hero.y-NET.py)>.3;NET.px=hero.x;NET.py=hero.y;if(mv)NET.mv=now;
-    const A_=netAct(now),a=hero.fx==='death'?'idle':(now-NET.mv<350?(hkeys.shift?'run':'walk'):A_.a);NET.sk=A_.k;
-    netSend(netTopic(),'broadcast',{type:'broadcast',event:'p',payload:{u:C.uid(),n:window.__pname(),l:(window.__st&&__st.lvl)||1,x:Math.round(hero.x),y:Math.round(hero.y),f:hero.face,a,tl:A_.tl,r:armSet(),w:WPV.indexOf(myWp()),lk:myLook()?lkEnc(myLook()):'',pe:petAct().map(p=>PKEY.indexOf(p.m))}})}
+  netShare(C,now);
   if(NET.ws&&NET.ws.readyState===1&&now-NET.tokT>600000){NET.tokT=now;C.refresh&&C.refresh().then(ok=>{if(ok&&NET.sc)netSend(netTopic(),'access_token',{access_token:C.tok()})})}}
 window.__net=NET;
 window.__go=goScene;
@@ -9937,7 +9964,7 @@ function startHero(){
       const items=POTS.concat(window.__DROPS).filter(p=>(st.inv[p.id]||0)>0);
       let cells='';for(let i=0;i<24;i++){const p=items[i];cells+=p?`<div data-u="${p.id}" title="${p.n}\n${(p.d||'').trim()}\n${p.tool?'Werkzeug':p.mat?'Material':p.drop?'Monster-Drop':'Trank'}${p.p?'\nWert: '+p.p+' Taler':''}\nAnzahl: ${st.inv[p.id]}\n(Linksklick: ${p.tool?'Ausrüsten':'Benutzen'})" style="position:relative;height:56px;border-radius:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;cursor:pointer"><div style="transform:scale(.8)">${window.__dIcon(p)}</div><span style="position:absolute;right:4px;bottom:1px;font-size:13px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000">${st.inv[p.id]}</span></div>`:`<div style="height:56px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1)"></div>`}
       invEl.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-size:20px;font-weight:800;color:#bff8ff">Inventar</div><div style="color:#ffe27a;font-size:16px;font-weight:800">${st.taler} Taler</div></div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px">${cells}</div><div style="margin-top:8px;min-height:20px;font-size:13px;color:#9be8a0">${invMsg||'Klicken Sie auf einen Trank, um ihn zu benutzen.'}</div><div style="text-align:right;margin-top:6px"><button id="ivx" style="padding:6px 18px;border-radius:10px;border:2px solid #f0c25a;background:#2b3866;color:#f6e3a8;font:800 14px var(--font-ui);cursor:pointer">Schließen (E)</button></div>`;
-      invEl.querySelectorAll('[data-u]').forEach(el=>el.onmousedown=e=>{e.stopPropagation();const id=el.dataset.u,p=POTS.concat(window.__DROPS).find(q=>q.id===id),ef=EFF[id];if(!ef){if(p.tool){window.__toggleTool(p.id);try{renderEq()}catch(e_){}invMsg=p.n+': Siehe Ausrüstungsfenster (C).';return renderInv()}invMsg=p.mat?p.n+': Ein Material. Kaufen und verkaufen können Sie es bei Karl.':p.n+': Ein Monster-Drop. Verkaufen Sie ihn bei Odo.';return renderInv()}
+      invEl.querySelectorAll('[data-u]').forEach(el=>el.onmousedown=e=>{e.stopPropagation();const id=el.dataset.u,p=POTS.concat(window.__DROPS).find(q=>q.id===id),ef=EFF[id];if(ef&&window.__sc()==='s'){window.__toast('Tränke können Sie in der Siedlung nicht benutzen.');return}if(!ef){if(p.tool){window.__toggleTool(p.id);try{renderEq()}catch(e_){}invMsg=p.n+': Siehe Ausrüstungsfenster (C).';return renderInv()}invMsg=p.mat?p.n+': Ein Material. Kaufen und verkaufen können Sie es bei Karl.':p.n+': Ein Monster-Drop. Verkaufen Sie ihn bei Odo.';return renderInv()}
         if(ef[0]==='lp'){if(st.lp>=window.__lpmax()){invMsg='Ihre HP sind schon voll.';return renderInv()}st.lp=Math.min(window.__lpmax(),st.lp+ef[1]);invMsg=p.n+': +'+ef[1]+' HP'}
         else if(ef[0]==='ep'){if(st.ep>=100){invMsg='Ihre MP sind schon voll.';return renderInv()}st.ep=Math.min(100,st.ep+ef[1]);invMsg=p.n+': +'+ef[1]+' % MP'}
         else invMsg='Gegengift benutzt – Sie sind nicht vergiftet.';
