@@ -9105,7 +9105,7 @@ function openOdo(){if(!odoEl){odoEl=document.createElement('div');odoEl.style.cs
     document.getElementById('frame').appendChild(odoEl);odoEl.addEventListener('mousedown',e=>e.stopPropagation());addEventListener('keydown',e=>{if(e.key==='Escape')odoEl.style.display='none'})}
   renderOdo();odoEl.style.display='block'}
 
-const GAME_VERSION='0.0.20';
+const GAME_VERSION='0.0.21';
 /* ---- Sound (Platzhalter, per WebAudio synthetisiert) ---- */
 const SFX=(()=>{let ac=null,mg=null;const U=()=>{const s=window.__st;if(!s)return{snd:true,vol:.6,mini:true};if(!s.ui)s.ui={};if(s.ui.mini===undefined)s.ui.mini=true;if(s.ui.snd===undefined)s.ui.snd=true;if(s.ui.vol===undefined)s.ui.vol=.6;return s.ui};
  function ctx(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.connect(ac.destination)}catch(e){return null}}if(ac.state==='suspended')ac.resume();return ac}
@@ -9163,7 +9163,7 @@ function posInit(){const s=window.__st,p=s&&s.pos;setInterval(posSave,1500);addE
   if(p.sc==='c'){put();return}
   goScene(p.sc);const w=()=>{if(TRANS||SC!==p.sc){setTimeout(w,120);return}put()};setTimeout(w,450)}
 /* ---- Charaktername ---- */
-window.__pname=()=>{const s=window.__st;return (s&&s.name)||'Kaledoss'};
+window.__pname=()=>{const s=window.__st;return (s&&s.name)||'Neuer Held'};
 function applyName(){const n=window.__pname();document.querySelectorAll('#hudl div').forEach(d=>{if(d.children.length===0&&(d.textContent==='Kaledoss'||d.dataset.pn==='1')){d.textContent=n;d.dataset.pn='1';const P=d.parentElement;let k=P.querySelector('#kname');if(!k){k=document.createElement('div');k.id='kname';k.style.cssText='position:absolute;right:22px;top:9px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:14px;font-weight:800;color:#ffe27a;line-height:20px;text-shadow:0 1px 3px rgba(0,0,0,.7)';P.appendChild(k)}k.textContent=(window.__story&&window.__story().name)||''}})}
 /* ---- Charaktererstellung ---- */
 let lkEl=null;
@@ -9205,13 +9205,14 @@ window.__fri=FRI;
 
 function nameAsk(){const s=window.__st;if(!s||s.name)return;hero.tx=null;
   const ov=document.createElement('div');ov.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(6,10,28,.72);z-index:80;display:flex;align-items:center;justify-content:center';
-  ov.innerHTML=`<div style="width:460px;padding:22px 26px;border:3px solid #f0c25a;border-radius:16px;background:linear-gradient(180deg,rgba(30,44,90,.98),rgba(18,26,60,.98));color:#f6e3a8;font:700 15px var(--font-ui);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.65)"><div style="font-size:24px;font-weight:800;color:#bff8ff;margin-bottom:6px">Willkommen in Looteria!</div><div style="line-height:1.45;margin-bottom:14px">Wie soll Ihr Held heißen?</div><input id="nmin" maxlength="16" value="" placeholder="Name eingeben" autocomplete="off" style="width:100%;padding:10px 12px;border-radius:10px;border:2px solid #f0c25a;background:#141c40;color:#fff;font:800 18px var(--font-ui);text-align:center;outline:none"><div id="nmerr" style="min-height:20px;margin:6px 0 4px;font-size:13px;color:#ff9a8a"></div><button id="nmok" style="padding:9px 26px;border-radius:10px;border:2px solid #f0c25a;background:linear-gradient(180deg,#4a8a4a,#2c5c30);color:#f6e3a8;font:800 16px var(--font-ui);cursor:pointer">Los geht's</button><div style="font-size:12px;opacity:.7;margin-top:8px">2–16 Zeichen: Buchstaben, Zahlen, Leerzeichen, Bindestrich</div></div>`;
+  ov.innerHTML=`<div style="width:460px;padding:22px 26px;border:3px solid #f0c25a;border-radius:16px;background:linear-gradient(180deg,rgba(30,44,90,.98),rgba(18,26,60,.98));color:#f6e3a8;font:700 15px var(--font-ui);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.65)"><div style="font-size:24px;font-weight:800;color:#bff8ff;margin-bottom:6px">Willkommen in Looteria!</div><div style="line-height:1.45;margin-bottom:14px">Wie soll Ihr Held heißen?</div><input id="nmin" maxlength="16" value="" placeholder="Name eingeben" autocomplete="off" style="width:100%;padding:10px 12px;border-radius:10px;border:2px solid #f0c25a;background:#141c40;color:#fff;font:800 18px var(--font-ui);text-align:center;outline:none"><div id="nmerr" style="min-height:20px;margin:6px 0 4px;font-size:13px;color:#ff9a8a"></div><button id="nmok" style="padding:9px 26px;border-radius:10px;border:2px solid #f0c25a;background:linear-gradient(180deg,#4a8a4a,#2c5c30);color:#f6e3a8;font:800 16px var(--font-ui);cursor:pointer">Los geht's</button><div style="font-size:12px;opacity:.7;margin-top:8px">2–16 Zeichen: Buchstaben, Zahlen, Leerzeichen, Bindestrich</div><div id="nmacc" style="font-size:12px;margin-top:10px;min-height:16px"></div></div>`;
   document.getElementById('frame').appendChild(ov);ov.addEventListener('mousedown',e=>e.stopPropagation());
   const inp=ov.querySelector('#nmin'),err=ov.querySelector('#nmerr');['keydown','keyup','keypress'].forEach(t=>inp.addEventListener(t,e=>e.stopPropagation()));
   const go=()=>{const v=inp.value.trim().replace(/\s+/g,' ');if(v.length<2){err.textContent='Der Name braucht mindestens 2 Zeichen.';return}
     if(!/^[A-Za-zÄÖÜäöüß0-9 \-]+$/.test(v)){err.textContent='Nur Buchstaben, Zahlen, Leerzeichen und Bindestrich.';return}
     const fin=()=>{s.name=v;window.__persist();applyName();ov.remove();chatAdd('Willkommen, '+v+'!','System','#9be8a0');SFX.play('accept');if(window.__cloud)window.__cloud.nameOk=true;window.__lookAsk&&window.__lookAsk()};
     const C=window.__cloud;if(C&&C.ready&&C.claimName){if(go.busy)return;go.busy=true;err.textContent='Name wird geprüft …';C.claimName(v).then(r=>{go.busy=false;if(r==='ok')fin();else err.textContent=r==='taken'?'Dieser Name ist schon vergeben. Bitte wählen Sie einen anderen.':'Der Name konnte nicht geprüft werden. Bitte versuchen Sie es erneut.'})}else fin()};
+  {const f=()=>{if(!ov.isConnected){clearInterval(iv);return}const c=window.__cloud,a=ov.querySelector('#nmacc'),m=c&&c.uid()?c.email:'';if(a.dataset.m===m)return;a.dataset.m=m;a.innerHTML=m?`Angemeldet als <b>${esc(m)}</b> · <span id="nmout" style="color:#7fd4ff;text-decoration:underline;cursor:pointer">Abmelden</span>`:'';const o=a.querySelector('#nmout');if(o)o.onmousedown=e=>{e.stopPropagation();window.__logout()}},iv=setInterval(f,500);f()}
   ov.querySelector('#nmok').onmousedown=e=>{e.stopPropagation();go()};inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
   setTimeout(()=>inp.focus(),50)}
 /* ---- Dunkles Design (Skill-Leiste & Chat) ---- */
@@ -10055,7 +10056,10 @@ async function tick(keep){const s=window.__st;if(!s||!sess||resetting)return;con
 function reloadGuard(){try{const n=+(sessionStorage.getItem('looteria_rl')||0),t=+(sessionStorage.getItem('looteria_rlt')||0);if(Date.now()-t>60000){sessionStorage.setItem('looteria_rl','1');sessionStorage.setItem('looteria_rlt',String(Date.now()));return true}if(n>=1)return false;sessionStorage.setItem('looteria_rl',String(n+1));return true}catch(e){return false}}
 function applyInPlace(cd){const s=window.__st;if(!s)return false;try{const d=typeof cd==='string'?JSON.parse(cd):cd;Object.keys(s).forEach(k=>{delete s[k]});Object.assign(s,d);ls.set(UK,sess.uid);try{window.__persist()}catch(e){}lastSent=snap();C.status='Cloud gesichert';done();return true}catch(e){return false}}
 function applyAndReload(data){const str=typeof data==='string'?data:JSON.stringify(data);const w=ls.set(SAVE,str);const ok=ls.get(SAVE)===str;if(!ok||!reloadGuard()){if(applyInPlace(data))return}window.__persist=function(){};ls.set(SAVE,str);ls.set(UK,sess.uid);location.reload()}
+async function gone(msg){sess=null;resetting=true;window.__persist=function(){};ls.del(AK);ls.del(SAVE);ls.del(UK);try{sessionStorage.setItem('looteria_msg',msg)}catch(e){}location.reload()}
+const GONE='Dieses Konto gibt es nicht mehr. Bitte melden Sie sich mit einem anderen Konto an oder registrieren Sie sich neu.';
 async function sync(first){try{await fresh();
+    {const u=await api('/auth/v1/user',{headers:H(sess.access_token)});if((u.status===401||u.status===403||u.status===404)&&/user_not_found|does not exist/i.test(JSON.stringify(u.j||''))){gone(GONE);return}}
     const r=await api('/rest/v1/saves?user_id=eq.'+sess.uid+'&select=data,updated_at',{headers:H(sess.access_token)});
     if(!r.ok){if(r.status===404||/saves/.test(JSON.stringify(r.j||'')))throw new Error('Tabelle "saves" fehlt – bitte das SQL-Skript in Supabase ausführen.');throw new Error('Status '+r.status)}
     const row=(r.j||[])[0],marker=ls.get(UK),s=window.__st||{};
@@ -10076,7 +10080,7 @@ C.claimName=async function(v){try{await fresh();const k=nkey(v),hd=Object.assign
   if(me.j&&me.j[0]){if(me.j[0].name_key===k)return'ok';
     const r=await fetch(URL_+'/rest/v1/names?user_id=eq.'+sess.uid,{method:'PATCH',headers:hd,body:JSON.stringify({name_key:k,name:v})});return r.ok?'ok':(r.status===409?'taken':'error')}
   const r=await fetch(URL_+'/rest/v1/names',{method:'POST',headers:hd,body:JSON.stringify({name_key:k,name:v,user_id:sess.uid})});
-  return r.ok?'ok':(r.status===409?'taken':'error')}catch(e){return'error'}};
+  if(r.ok)return'ok';let b='';try{b=await r.text()}catch(e){}if(/23503/.test(b)){gone(GONE);return'error'}return r.status===409?'taken':'error'}catch(e){return'error'}};
 async function checkOwnName(){const s=window.__st;if(!sess||!s||!s.name||C.nameOk)return;const r=await C.claimName(s.name);
   if(r==='ok'){C.nameOk=true;return}
   if(r==='taken'){const old=s.name;delete s.name;try{window.__persist()}catch(e){}if(window.__nameAsk){window.__nameAsk();const er=document.querySelector('#nmerr');if(er)er.textContent='Der Name „'+old+'“ ist schon vergeben. Bitte wählen Sie einen neuen.'}}}
@@ -10084,7 +10088,9 @@ window.__resetSave=async function(){resetting=true;window.__persist=function(){}
 window.__logout=async function(){try{await tick(true)}catch(e){}sess=null;ls.del(AK);window.__persist=function(){};location.reload()};
 loading('Verbinde …');
 try{sess=JSON.parse(ls.get(AK)||'null')}catch(e){sess=null}
-if(sess&&sess.refresh_token){C.email=nm(sess.email);loading('Spielstand wird geladen …');setTimeout(()=>sync(true),0)}else{sess=null;form('in');}
+if(sess&&sess.refresh_token){C.email=nm(sess.email);loading('Spielstand wird geladen …');setTimeout(()=>sync(true),0)}else{sess=null;let m_='';try{m_=sessionStorage.getItem('looteria_msg')||'';sessionStorage.removeItem('looteria_msg')}catch(e){}form('in',m_);}
+/* anderes Konto in einem zweiten Tab: hier sichern und anhalten, damit sich die Spielstände nicht vermischen */
+addEventListener('storage',e=>{if(e.key!==AK||!sess||resetting||!e.newValue)return;let u='';try{u=JSON.parse(e.newValue).uid}catch(x){}if(!u||u===sess.uid)return;window.__persist=function(){};upload(false).finally(()=>{resetting=true;overlay('<div style="width:460px;text-align:center;padding:24px;border:3px solid #f0c25a;border-radius:16px;background:#1a2552"><div style="font-size:22px;font-weight:800;color:#bff8ff;margin-bottom:8px">Anderes Konto angemeldet</div><div style="line-height:1.45;margin-bottom:14px">In einem anderen Tab wurde ein anderes Konto angemeldet. Ihr Spielstand ist gesichert. Zwei Konten gleichzeitig gehen nur in zwei verschiedenen Browsern.</div><button id="arl" style="padding:9px 26px;border-radius:10px;border:2px solid #f0c25a;background:#2b3866;color:#f6e3a8;font:800 16px var(--font-ui,sans-serif);cursor:pointer">Neu laden</button></div>');ov.querySelector('#arl').onclick=()=>location.reload()})});
 setInterval(()=>tick(false),20000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tick(true)});addEventListener('pagehide',()=>tick(true));
 })();
