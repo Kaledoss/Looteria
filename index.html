@@ -1945,7 +1945,9 @@ function setZoom(z){vzT=Math.max(0.55,Math.min(1.6,z));const l=document.getEleme
 function camUpd(snap){vz+=(vzT-vz)*(snap?1:0.2);if(Math.abs(vzT-vz)<0.002)vz=vzT;const vw_=1600/vz,vh_=900/vz;const tx=Math.max(0,Math.min(WW-vw_,(window.__camLook?window.__camLook.x:hero.x)*Z+CXO-vw_/2)),ty=Math.max(0,Math.min((BG?BG.height:HH)-vh_,(window.__camLook?window.__camLook.y:hero.y)*Z+CYO-vh_*0.52));
   if(snap){cam.x=tx;cam.y=ty}else{{const k_=window.__camK?window.__camK():.12;cam.x+=(tx-cam.x)*k_;cam.y+=(ty-cam.y)*k_}if(window.__shk&&window.__shk.a>.2){const q=window.__shk;cam.x+=(Math.random()-.5)*q.a;cam.y+=(Math.random()-.5)*q.a;q.a*=.86}}}
 function blit(){vctx.imageSmoothingQuality='low';vctx.drawImage(ctx.canvas,Math.round(cam.x),Math.round(cam.y),Math.round(1600/vz),Math.round(900/vz),0,0,1600,900)}
-function heroLoop(ts){
+let HLE=0,HLX=0;function heroLoop(ts){try{heroLoopB(ts);if(HLX){HLX=0;for(let i=0;i<40;i++)ctx.restore()}}catch(e_){window.__LQ=null;for(let i=0;i<24;i++)ctx.restore();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';if(HLE++<5)console.error('Bildfehler',e_);try{blit()}catch(e2){}requestAnimationFrame(heroLoop)}}
+function sicherZ(f){const b=ctx.getTransform();ctx.save();try{f()}catch(e_){HLX=1;ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';if(HLE++<5)console.error('Bildfehler',e_)}ctx.restore();ctx.setTransform(b)}
+function heroLoopB(ts){
   const t=ts/1000;let dx=0,dy=0,moving=false;
   const kx=(hkeys.d||hkeys.arrowright?1:0)-(hkeys.a||hkeys.arrowleft?1:0),ky=(hkeys.s||hkeys.arrowdown?1:0)-(hkeys.w||hkeys.arrowup?1:0);
   if((kx||ky)&&SC!=='d'){dx=kx;dy=ky;hero.tx=null}
@@ -1972,7 +1974,7 @@ function heroLoop(ts){
   const after=[];let occ=false;const hx0=hX-w/2+ox,hy0=hY-h+4+oy;
   window.__LQ=[];const order=LAYERS.map((L,i)=>[layerKey(L),i,L]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
   const mons=((SC==='p'||SC==='m'||SC==='d')?MON.filter(m=>(m.sc||'p')===SC&&(m.hp>0||m.dead>0)):[]).concat(netOthers()).concat(SC==='s'&&window.__sbMons?window.__sbMons():[]).concat(vnMons()).concat(petMons()).concat(friMons()).concat(bankMons()).concat(kurMons()).concat(dgMons()).concat(SC==='c'&&window.__bdOn&&window.__bdOn()?[{y:BD_Y,board:1}]:[]).concat(SC==='p'||SC==='m'?CT.map((c_,i_)=>({y:c_.y,tree:i_,sc:c_.sc})).filter(o_=>o_.sc===SC):[]).sort((a,b)=>a.y-b.y);let mi=0;
-  const flushMon=lim=>{while(mi<mons.length&&mons[mi].y<=lim){if(!drawn&&mons[mi].y>hero.y)drawHero();(mons[mi].dgx?mons[mi++].dgx():mons[mi].vn?vnDraw(mons[mi++]):mons[mi].sb?window.__sbDraw(mons[mi++],t):mons[mi].tree!=null?drawTree(mons[mi++]):mons[mi].board?drawBoard(mons[mi++],t):mons[mi].rp?drawOther(mons[mi++],t):drawMon(mons[mi++],t))}};
+  const flushMon=lim=>{while(mi<mons.length&&mons[mi].y<=lim){if(!drawn&&mons[mi].y>hero.y)drawHero();(mons[mi].dgx?mons[mi++].dgx():mons[mi].vn?vnDraw(mons[mi++]):mons[mi].sb?sicherZ(()=>window.__sbDraw(mons[mi++],t)):mons[mi].tree!=null?drawTree(mons[mi++]):mons[mi].board?drawBoard(mons[mi++],t):mons[mi].rp?drawOther(mons[mi++],t):drawMon(mons[mi++],t))}};
   for(const [kk,ii,L] of order){if(L.npc&&window.__npcOut&&window.__npcOut(L.npc))continue;if(L.sh){ctx.save();ctx.setTransform(Z,0,0,Z,CXO,CYO);shadowEll(L.sh[0],L.sh[1],26,8,.3);ctx.restore()}flushMon(kk);if(!drawn&&kk>hero.y)drawHero();
     if(drawn&&L.x<hx0+w&&L.x+L.c.width>hx0&&L.y0<hy0+h&&L.y0+L.c.height>hy0){occ=true;after.push(L)}
     if(L.x<cx2+vw2&&L.x+L.c.width>cx2&&L.y0<cy2+vh2&&L.y0+L.c.height>cy2)ctx.drawImage(L.c,L.x,L.y0)}
@@ -8505,12 +8507,12 @@ const EXPMS=90*60*1000;
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[Math.floor(Math.random()*a.length)];
 const stars=n=>'<span style="color:'+RC[n-1]+';letter-spacing:1px">'+'★'.repeat(n)+'<span style="opacity:.35">'+'★'.repeat(5-n)+'</span></span>';
 function rollStars(){const w=[46,30,16,6,2];let r=Math.random()*100;for(let i=0;i<5;i++){if(r<w[i])return i+1;r-=w[i]}return 1}
-const MT=[{i:'eh',u:15,s:1},{i:'sn',u:15,s:1},{i:'fd',u:5,s:1},{i:'sg',u:6,s:1},{i:'rf',u:4,s:2},{i:'sb',u:6,s:3},{i:'wf',u:4,s:4},{i:'sp',u:5,s:4}],mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const MT=[{i:'eh',u:15,s:1},{i:'sn',u:15,s:1},{i:'fd',u:5,s:1},{i:'sg',u:6,s:1},{i:'rf',u:4,s:2},{i:'sb',u:6,s:3},{i:'wf',u:4,s:4},{i:'sp',u:5,s:4}],mischT=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 /* eine Aufgabe besteht aus 2 bis 4 Teilen: Monster besiegen, Essen bringen, Material bringen */
-function genQuest(st){const n=[2,2,3,3,4][st-1],K=mix(KM.filter(k=>k.s<=st)),F=mix(DI.filter(d=>d.s<=st)),M=mix(MT.filter(d=>d.s<=st)),z=()=>.8+Math.random()*.4,T=mix(['k','d','m']).slice(0,n);if(n>3)T.push(K.length>1?'k':'m');
+function genQuest(st){const n=[2,2,3,3,4][st-1],K=mischT(KM.filter(k=>k.s<=st)),F=mischT(DI.filter(d=>d.s<=st)),M=mischT(MT.filter(d=>d.s<=st)),z=()=>.8+Math.random()*.4,T=mischT(['k','d','m']).slice(0,n);if(n>3)T.push(K.length>1?'k':'m');
  const L=T.map(t=>{if(t==='k'){const k=K.shift();return{k:'k',m:k.n,p:k.p,c:Math.max(5,Math.round(ri(4+st*3,8+st*5)*k.m*1.5)),n:0}}const d=(t==='d'?F:M).shift();return{k:t,i:d.i,c:Math.max(3,Math.round(d.u*(t==='d'?(.6+st*.4)*1.2:.7+st*.5)*z()))}});
  return{k:'x',L:L.sort((a,b)=>(a.k==='k'?0:1)-(b.k==='k'?0:1))}}
-function genOrder(st){let w=10*st;const L=mix(DO.filter(d=>d.s<=st)).slice(0,[1,2,2,3,3][st-1]).map(d=>{const c=Math.max(3,Math.round(d.u*(.5+st*.3)*(.8+Math.random()*.4)));w+=c*d.v*1.6;return{k:'o',i:d.i,c}});return{q:{k:'o',L},rw:Math.round(w)}}
+function genOrder(st){let w=10*st;const L=mischT(DO.filter(d=>d.s<=st)).slice(0,[1,2,2,3,3][st-1]).map(d=>{const c=Math.max(3,Math.round(d.u*(.5+st*.3)*(.8+Math.random()*.4)));w+=c*d.v*1.6;return{k:'o',i:d.i,c}});return{q:{k:'o',L},rw:Math.round(w)}}
 /* Teile einer Aufgabe; ältere Aufgaben haben nur einen */
 const qP=q=>q.L||[q],qPh=(s,x)=>x.k==='k'?x.n:x.k==='o'?lgOf(s,x.i):have(s,x.i),qPo=(s,x)=>qPh(s,x)>=x.c,qOk=(s,q)=>qP(q).every(x=>qPo(s,x)),qPn=x=>x.k==='k'?x.p:iname(x.i),qAnd=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' und '+a[a.length-1];
 const qPg=(s,q)=>{const P=qP(q);return P.map(x=>(P.length>1?qPn(x)+' ':'')+Math.min(qPh(s,x),x.c)+'/'+x.c).join(' · ')},qLi=(s,q)=>'<div style="margin-top:4px;line-height:1.5">'+qP(q).map(x=>{const o=qPo(s,x);return '<div><b>'+(x.k==='k'?x.c+' '+x.p+' besiegen':x.c+'× '+iname(x.i)+(x.k==='o'?'':' mitbringen'))+'</b> <b style="color:'+(o?'#9be8a0':'#ffe27a')+'">'+Math.min(qPh(s,x),x.c)+'/'+x.c+(o?' ✓':'')+'</b></div>'}).join('')+'</div>';
