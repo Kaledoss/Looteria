@@ -18,7 +18,7 @@ window.__TOK=e=>/^kalletest(@|$)/i.test(e||'');(()=>{let j=null;try{j=JSON.parse
 <link rel="preload" as="script" href="d/sued.731a4440d1.js">
 <link rel="preload" as="script" href="d/rest.5c4845db6f.js">
 <script>/* Beim Start: Ist das die neueste Fassung? Sonst einmal frisch laden (auch ohne neue Versionsnummer) */
-window.__BUILD='dc254bcbbb';(()=>{const t0=Date.now();fetch('version.json?t='+t0,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.build||j.build===window.__BUILD||Date.now()-t0>15000)return;const u=new URL(location.href);if(u.searchParams.get('b')===j.build)return;u.searchParams.set('b',j.build);location.replace(u.href)}).catch(()=>{})})();</script>
+window.__BUILD='bc89335a81';(()=>{const t0=Date.now();fetch('version.json?t='+t0,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.build||j.build===window.__BUILD||Date.now()-t0>15000)return;const u=new URL(location.href);if(u.searchParams.get('b')===j.build)return;u.searchParams.set('b',j.build);location.replace(u.href)}).catch(()=>{})})();</script>
 <script>window.__A={};window.__AF=(()=>{const P={},F={"modelle": "d/modelle.f968375c14.js", "look_30b14622": "d/look_30b14622.js", "look_8881b41f": "d/look_8881b41f.js", "look_43ce6595": "d/look_43ce6595.js", "look_01c7fa8d": "d/look_01c7fa8d.js", "look_790076f3": "d/look_790076f3.js", "look_8029cb92": "d/look_8029cb92.js", "look_d18c8c84": "d/look_d18c8c84.js", "look_3b36a6c2": "d/look_3b36a6c2.js", "look_26643c6d": "d/look_26643c6d.js", "look_03229e2b": "d/look_03229e2b.js", "look_a75d68e3": "d/look_a75d68e3.js", "look_d74e91e2": "d/look_d74e91e2.js", "look_d8601217": "d/look_d8601217.js", "look_302ed71b": "d/look_302ed71b.js", "look_ecdabae2": "d/look_ecdabae2.js", "look_feef38ba": "d/look_feef38ba.js", "look_9e68b3a7": "d/look_9e68b3a7.js", "look_3a3273ff": "d/look_3a3273ff.js", "look_c0413c71": "d/look_c0413c71.js", "look_e2b32e91": "d/look_e2b32e91.js", "look_31171be0": "d/look_31171be0.js", "look_911a05f6": "d/look_911a05f6.js", "look_d07de87a": "d/look_d07de87a.js", "look_babaeac5": "d/look_babaeac5.js", "look_87b995e0": "d/look_87b995e0.js"};return n=>P[n]||(P[n]=new Promise((ok,no)=>{const e=document.createElement('script');e.src=F[n];e.onload=ok;e.onerror=()=>{delete P[n];no(new Error('Datei fehlt: '+n))};document.head.appendChild(e)}))})();</script>
 <script src="d/monster.9126abb2ae.js"></script>
 <script src="d/haeuser.37ec7d45fa.js"></script>
@@ -10844,15 +10844,15 @@ function netTopic(){return 'realtime:loot-'+NET.sc+'-'+NET.ch}
 function netSend(topic,event,payload){if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify({topic,event,payload,ref:String(++NET.ref)}))}
 function netLeave(){if(NET.ws&&NET.ws.readyState===1&&NET.sc){try{netSend(netTopic(),'phx_leave',{})}catch(e){}}NET.sc=null;NET.joined=false;NET.peers={};NET.pres={};netUi()}
 function netOpen(){const C=netCl();if(NET.ws&&NET.ws.readyState<=1)return;
-  const ws=new WebSocket('wss://gtmtlavfrxetmhzlenom.supabase.co/realtime/v1/websocket?apikey='+C.key+'&vsn=1.0.0');NET.ws=ws;
+  const ws=new WebSocket('wss://looteria.kaledoss564.workers.dev/ws');NET.ws=ws;
   ws.onopen=()=>{NET.hb=setInterval(()=>netSend('phoenix','heartbeat',{}),25000);if(NET.sc)netJoin()};
   ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}netMsg(m)};
-  ws.onclose=()=>{NET.subs={};clearInterval(NET.hb);NET.joined=false;NET.peers={};NET.pres={};NET.ws=null;NET.retry=Date.now()+3000;netUi()};
+  ws.onclose=()=>{NET.subs={};clearInterval(NET.hb);NET.joined=false;NET.peers={};NET.pres={};NET.ws=null;NET.fehl=Math.min(8,(NET.fehl||0)+1);NET.retry=Date.now()+Math.min(300000,1500*2**NET.fehl)*(1+Math.random()*.3);netUi()};
   ws.onerror=()=>{}}
 function netJoin(){const C=netCl();NET.neu=0;NET.jt[netTopic()]=Date.now();NET.S=null;NET.joined=false;NET.pres={};NET.peers={};
   netSend(netTopic(),'phx_join',{config:{broadcast:{ack:false,self:false},presence:{key:C.uid()},private:false},access_token:C.tok()})}
 function netChatIn(m,ch){const d=(m.payload&&m.payload.payload)||{};if(!d.u||d.u===netCl().uid()||typeof d.t!=='string')return;const t=d.t.slice(0,140).trim();if(!t)return;chatAdd(t,ch,ch==='Welt'?'#9be8ff':(ch==='Gebiet'?'#ffe27a':'#ffffff'),String(d.n||'Spieler').slice(0,20));chatNeu(ch)}
-function netMsg(m){netZu(m);
+function netMsg(m){netZu(m);if(m.event==='phx_reply'&&m.topic!=='phoenix'&&m.payload&&m.payload.status==='ok')NET.fehl=0;
   if(m.event==='broadcast'&&m.payload&&m.payload.event==='c'){if(m.topic===NETW)netChatIn(m,'Welt');else if(m.topic===NETA())netChatIn(m,'Gebiet');else if(NET.sc&&m.topic===netTopic())netChatIn(m,'Nähe');return}
   if(!NET.sc||m.topic!==netTopic())return;const C=netCl(),me=C.uid();
   if(m.event==='phx_reply'&&m.payload&&m.payload.status==='ok'&&!NET.joined){NET.joined=true;NET.tries=0;
